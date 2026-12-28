@@ -197,6 +197,12 @@
       if (!this.gebouwen[nr]) return; this.geld += this.terug(nr);
       this.gebouwen[nr] = null; this.meld('weg', { nr });
     }
+    /* Alleen voor de dag begint. Staat er al iets, dan wisselen de twee van plek. */
+    verplaats(van, naar) {
+      const b = this.gebouwen, g = b[van]; if (this.fase !== 'bouw' || !g || van === naar || !(naar >= 0 && naar < b.length)) return false;
+      b[van] = b[naar]; b[naar] = g; g.nr = naar; if (b[van]) b[van].nr = van;
+      this.meld('verplaatst', { nr: naar }); return true;
+    }
     vulling(nr) { const g = this.gebouwen[nr], v = g && TYPES[g.type].vol; return v ? Math.min(1, g.vol / v[g.niveau - 1]) : 0; }
     spoel(nr) {
       const g = this.gebouwen[nr]; if (!g || !TYPES[g.type].vol || g.spoelt > 0 || g.vol === 0) return false;
@@ -294,9 +300,21 @@
       if (t.vol && this.vulling(g.nr) >= 1 && !g.gemeld) { g.gemeld = true; this.meld('vol', { nr: g.nr }); }
       if (this.vulling(g.nr) < 1) g.gemeld = false;
     }
-    /* Staat er kool achter de laatste uv-lamp? De bouwplekken zijn genummerd in stroomrichting. */
-    peroxideVoorUv() { const e = t => this.gebouwen.findIndex(g => g && g.type === t); return e('h2o2') < 0 || e('uv') < 0 || e('h2o2') < e('uv'); }
-    koolNaUv() { const l = t => this.gebouwen.reduce((a, g, i) => (g && g.type === t ? i : a), -1); return l('kool') > l('uv') || l('kool') < 0 || l('uv') < 0; }
+    /* Welke stappen staan op een verkeerde plek? De bouwplekken zijn genummerd in stroomrichting. */
+    volgorde() {
+      const rij = this.gebouwen.filter(Boolean), l = [];
+      const alle = t => rij.filter(g => g.type === t).map(g => g.nr), eerst = t => alle(t)[0], laatst = t => alle(t).pop();
+      const mis = (nr, tekst) => { if (!l.some(x => x.nr === nr)) l.push({ nr, type: this.gebouwen[nr].type, tekst }); };
+      const zand = eerst('zand') !== undefined, uv = eerst('uv') !== undefined;
+      if (zand && eerst('zeef') > eerst('zand')) mis(eerst('zeef'), 'Zet de zeef vóór het zandfilter. Anders verstoppen takken het zand.');
+      if (zand && laatst('vlok') > laatst('zand')) mis(laatst('vlok'), 'Zet de vlokkentank vóór het zandfilter. Het zand moet de vlokken nog vangen.');
+      if (zand && laatst('uv') < eerst('zand')) mis(laatst('uv'), 'Zet de uv-lamp achter het zandfilter. In troebel water komt het licht niet ver.');
+      if (uv) alle('h2o2').forEach(nr => { const na = rij.find(g => g.nr > nr && (g.type === 'uv' || g.type === 'kool'));
+        if (!na || na.type !== 'uv') mis(nr, 'Zet de peroxide vóór de uv-lamp, zonder koolfilter ertussen. Alleen samen breken ze vreemde stofjes af.'); });
+      if (uv && laatst('kool') < laatst('uv')) mis(laatst('kool'), 'Zet het koolfilter achter de uv-lamp. Kool vangt de afbraakproducten van de uv.');
+      else if (zand && eerst('kool') < eerst('zand')) mis(eerst('kool'), 'Zet het koolfilter achter het zandfilter. Anders verstopt fijn vuil de kool.');
+      return l;
+    }
     /* Alle logs bij elkaar, als alles schoon is en in de goede volgorde staat. */
     logs() {
       const l = this.heeftBekken ? [{ naam: 'Bekken', log: BEKKENLOG }] : [];

@@ -15,6 +15,7 @@ Op de iPad (zelfde wifi): `http://<ip-adres van de Mac>:8747`, daarna Deel > Zet
 - `js/regels.js`: spelregels en moeilijkheid (prijzen, dagen, vuil, dorst van de stad). Hier stel je de balans bij.
 - `js/wereld.js`: de 3D-wereld (three.js, alles in code getekend, geen losse plaatjes)
 - `js/spel.js`: bediening, schermen, opslag (localStorage `waterpret.spel`)
+- Stijl: blauw #005eaa, groen #3f7d2e en #5ea42f, zand #ece4d6 en oranje #f39400, rechte blokken met kleine afronding, gestapelde titelblokken.
 - `js/geluid.js`: geluidjes
 
 Na een wijziging `?v=` in `index.html` ophogen, anders houdt de iPad de oude versie vast.
@@ -29,6 +30,7 @@ Na een wijziging `?v=` in `index.html` ophogen, anders houdt de iPad de oude ver
 - Koolfilter: moet na de uv-lamp, om afbraakproducten van de uv en resterende peroxide af te vangen.
 - Verzilting: geen stap haalt zout weg. Boven 150 mg/l chloride in het bekken keurt het laboratorium af, dus dan moet de inlaat dicht. De piek van 280 mg/l is een spelwaarde.
 - Druk in bar: bij de klant is 2 tot 3 bar goed. Onderweg gaat 1 bar (nacht) tot 2 bar (ochtendpiek) verloren, dus de fabriek zit op 3 tot 5 bar. Het drukverlies is een vereenvoudiging.
+- Volgorde: `volgorde()` in regels.js controleert zeef en vlokkentank vóór het zand, uv en kool achter het zand, peroxide vóór de uv en kool achter de uv. Vóór de dag begint kun je stappen gratis verslepen of wisselen.
 - Ionenwisseling (SIX) en keramische membranen (CeraMac) zijn bewust weggelaten.
 - Bekken: mengt pieken uit en laat vuil bezinken. Filters raken vol en worden gespoeld. Uv werkt minder in troebel water.
 - Druk: verhouding tussen pompen en verbruik. Te laag is geen water uit de kraan, te hoog een gesprongen leiding.

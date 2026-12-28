@@ -15,8 +15,10 @@
       g.applyMatrix4(new T.Matrix4().compose(new T.Vector3(x, y, z),
         new T.Quaternion().setFromEuler(new T.Euler(...r)), new T.Vector3(...(Array.isArray(s) ? s : [s, s, s]))));
       const k = kleur(hex), P = g.attributes.position.array, N = g.attributes.normal.array;
+      let lo = 1e9, hi = -1e9; for (let i = 1; i < P.length; i += 3) { lo = Math.min(lo, P[i]); hi = Math.max(hi, P[i]); } const hoog = hi - lo;
       for (let i = 0; i < P.length; i++) { this.p.push(P[i]); this.n.push(N[i]); }
-      for (let i = 0; i < P.length / 3; i++) this.c.push(k.r, k.g, k.b);
+      // hoge vormen worden naar de grond toe donkerder, alsof er minder licht komt
+      for (let i = 0; i < P.length / 3; i++) { const f = hoog > 0.35 ? 0.66 + 0.4 * Math.min(1, (P[i * 3 + 1] - lo) / hoog * 1.15) : 1; this.c.push(k.r * f, k.g * f, k.b * f); }
       return this;
     }
     geo() {
@@ -35,15 +37,18 @@
     sh.vertexShader = 'uniform float tijd,waai;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
       float zw=max(0.,transformed.y); transformed.x+=(sin(tijd*1.7+position.x*.8+position.z*.6)+.4*sin(tijd*4.1+position.z*2.))*.028*zw*waai;`); };
   const LAND = new T.MeshStandardMaterial({ color: kleur('#79b441'), roughness: 0.95, envMapIntensity: 0.36 });
-  LAND.onBeforeCompile = sh => {
+  LAND.onBeforeCompile = sh => { sh.uniforms.tijd = klok;
     sh.vertexShader = 'varying vec3 vW;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vW=position;');
-    sh.fragmentShader = `varying vec3 vW;
+    sh.fragmentShader = `varying vec3 vW; uniform float tijd;
       float hh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
       float rr(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y);}
       ` + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
       float gr=rr(vW.xz*.55)*.6+rr(vW.xz*1.7)*.4, fijn=rr(vW.xz*14.);
       diffuseColor.rgb=mix(diffuseColor.rgb*vec3(.72,.86,.72),diffuseColor.rgb*vec3(1.28,1.14,.95),smoothstep(.25,.75,gr));
-      diffuseColor.rgb*=.9+.2*fijn; diffuseColor.rgb*=1.+.05*sign(sin((vW.x+vW.z*.5)*3.2));`); };
+      diffuseColor.rgb*=.9+.2*fijn; 
+      float strand=vW.x+8.35-.35*sin(vW.z*1.1)-.2*sin(vW.z*2.7+1.);                     // duinzand langs de kust
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.62,.45,.22)*(.9+.2*fijn),smoothstep(1.7,.5,strand+gr*1.5-.5));
+      diffuseColor.rgb*=1.-.20*smoothstep(.52,.74,rr(vW.xz*.22+vec2(tijd*.07,tijd*.02)));   // wolkenschaduw`); };
   const GLANS = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.28, metalness: 0.35 });
 
   const blokken = {};
@@ -75,14 +80,14 @@
     #include <tonemapping_fragment>
     #include <encodings_fragment>
 `;
-  const licht = { value: 1 };
+  const licht = { value: 1 }, zonr = { value: new T.Vector3(0, 1, 0) };
   const MEER = {
-    uniforms: { tijd: klok, licht, algen: { value: 0 }, ruw: { value: 0 }, olie: { value: 0 }, zout: { value: 0 } },
+    uniforms: { tijd: klok, licht, zonr, algen: { value: 0 }, ruw: { value: 0 }, olie: { value: 0 }, zout: { value: 0 } },
     vertexShader: `uniform float tijd,ruw; varying vec3 vP; varying float vH;
       void main(){ vec3 p=position; float a=.055+.09*ruw;
         vH=sin(p.x*1.3+tijd*1.1)*.5+sin(p.z*1.7-tijd*1.4+p.x*.6)*.5+sin((p.x+p.z)*2.6+tijd*2.1)*.3;
         p.y+=vH*a; vP=p; gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.); }`,
-    fragmentShader: `uniform float tijd,licht,algen,ruw,olie,zout; varying vec3 vP; varying float vH; ${golfjes}
+    fragmentShader: `uniform float tijd,licht,algen,ruw,olie,zout; uniform vec3 zonr; varying vec3 vP; varying float vH; ${golfjes}
       void main(){
         float diep=smoothstep(-8.2,-12.5,vP.x);
         vec3 c=mix(vec3(.10,.50,.60),vec3(.015,.17,.36),diep);
@@ -99,6 +104,11 @@
         float adem=.10+.09*sin(tijd*.9+vP.z*1.3);
         c=mix(c,vec3(.93,.98,1.),smoothstep(.13,.03,abs(kust-adem))*.75);
         c=mix(c,vec3(.55,.78,.92),.16*smoothstep(5.,-7.5,vP.z));               // lucht spiegelt verder weg
+        vec2 q=vP.xz*vec2(2.2,3.4)+vec2(tijd*.35,-tijd*.25); float g0=ruis(q)+.5*ruis(q*2.3+tijd*.4);           // golfjes vangen de zon
+        vec3 nn=normalize(vec3((g0-ruis(q+vec2(.15,0.))-.5*ruis((q+vec2(.15,0.))*2.3+tijd*.4))*2.2,1.,(g0-ruis(q+vec2(0.,.15))-.5*ruis((q+vec2(0.,.15))*2.3+tijd*.4))*2.2));
+        vec3 kijk=normalize(vec3(0.,1.12,1.));
+        c=mix(c,vec3(.50,.76,.92),.42*pow(1.-max(0.,dot(nn,kijk)),2.)*(1.-.6*algen));
+        c+=vec3(1.,.93,.78)*pow(max(0.,dot(nn,normalize(kijk+zonr))),260.)*(.9-.6*ruw)*(1.-.5*algen);
         c=mix(c,mix(vec3(.36,.58,.60),vec3(.75,.84,.84),smoothstep(.55,.8,ruis(vP.xz*2.2-tijd*.06))),zout*.72);   // zout: bleek en melkachtig
         float vlek=smoothstep(.0,.5,1.25-distance(vP.xz*vec2(1.,.8),vec2(-11.2,3.7))*.36+(ruis(vP.xz*1.1+tijd*.1)-.5)*1.1);
         vec3 regenboog=.5+.5*cos(6.28*(ruis(vP.xz*1.3-tijd*.05)*2.+vec3(0.,.33,.67)));
@@ -124,7 +134,8 @@
       void main(){ vec3 c=vT;
         float r=ruis(vec2(vB.x*1.4-tijd*3.6,vB.y*5.)), q=ruis(vec2(vB.x*3.-tijd*4.6,vB.y*9.+4.));
         c+=(r-.5)*.12+smoothstep(.72,.86,r*.6+q*.45)*.45;
-        c=mix(c,c*.62,smoothstep(.7,1.,abs(vB.y)));
+        c=mix(c*1.06,c*.60,smoothstep(.55,1.,abs(vB.y)));
+        c+=.55*smoothstep(.86,.95,abs(vB.y)+(q-.5)*.16)*smoothstep(.35,.7,r);      // schuim langs de wand
         gl_FragColor=vec4(c*licht,1.); ${EINDE} }`
   };
   const SCHOON = kleur('#1fa2ee'), ALG = kleur('#7d9a35'), BRUIN = kleur('#8b7a4c'), ZWART = kleur('#1c1a20');
@@ -137,7 +148,7 @@
   function maak(canvas) {
     const R = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
     R.outputEncoding = T.sRGBEncoding; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 0.86;
-    R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
+    R.shadowMap.enabled = true; R.shadowMap.type = T.PCFShadowMap;
     const scene = new T.Scene(), cam = new T.PerspectiveCamera(24, 1, 10, 140);
 
     // lucht om in te spiegelen
@@ -150,8 +161,8 @@
       const pm = new T.PMREMGenerator(R); scene.environment = pm.fromScene(s, 0.03).texture; }
     VERF.envMapIntensity = 0.36; GLANS.envMapIntensity = 1;
 
-    const zon = new T.DirectionalLight(0xffffff, 2.6), hemel = new T.HemisphereLight(0xdcefff, 0x7c8f5a, 0.45);
-    zon.castShadow = true; zon.shadow.mapSize.set(2048, 2048); zon.shadow.bias = -0.0006; zon.shadow.normalBias = 0.03;
+    const zon = new T.DirectionalLight(0xffffff, 2.6), hemel = new T.HemisphereLight(0xcfe6ff, 0x8a8f5a, 0.5);
+    zon.castShadow = true; zon.shadow.mapSize.set(2048, 2048); zon.shadow.radius = 2.2; zon.shadow.bias = -0.0006; zon.shadow.normalBias = 0.03;
     Object.assign(zon.shadow.camera, { left: -16, right: 16, top: 12, bottom: -12, near: 5, far: 50 });
     scene.add(zon, zon.target, hemel);
 
@@ -194,12 +205,12 @@
     /* inlaathuisje in het meer */
     G.bij(blok(1.5, 1.2, 2.2, 0.08), '#d8d2c4', -10.1, -0.35, -4.2);
     G.bij(blok(1.3, 1.1, 0.35, 0.05), '#c96f4c', -10.1, 0.75, -5.1); G.bij(blok(1.3, 1.1, 0.35, 0.05), '#c96f4c', -10.1, 0.75, -3.3);
-    G.bij(blok(1.6, 0.18, 2.4, 0.06), '#2457e6', -10.1, 1.36, -4.2);
+    G.bij(blok(1.6, 0.18, 2.4, 0.06), '#005eaa', -10.1, 1.36, -4.2);
     const schuif = new Bak().bij(blok(0.12, 0.8, 1.1, 0.03), '#e0a530').mesh(GLANS); schuif.position.set(-9.35, 0.7, -4.2); scene.add(schuif);
 
     /* laboratorium aan het eind */
     const LX = 9.3, LZ = 4.2;
-    G.bij(blok(2, 1.7, 2.3, 0.1), '#ffffff', LX, 0.85, LZ); G.bij(blok(2.2, 0.2, 2.5, 0.08), '#2457e6', LX, 1.78, LZ);
+    G.bij(blok(2, 1.7, 2.3, 0.1), '#ffffff', LX, 0.85, LZ); G.bij(blok(2.2, 0.2, 2.5, 0.08), '#005eaa', LX, 1.78, LZ);
     G.bij(blok(0.1, 0.9, 1.3, 0.03), '#25405c', LX - 1, 0.45, LZ); M.bij(blok(1.2, 0.55, 0.08, 0.03), '#8fd3f5', LX, 1.05, LZ + 1.15);
     { const k = [[0.05, 0.95], [0.14, 0.9], [0.14, 0.55], [0.42, 0.05], [0.38, 0], [0, 0]].map(a => new T.Vector2(...a));
       const f = new T.Mesh(new T.LatheGeometry(k, 20), new T.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.45, roughness: 0.05, side: T.DoubleSide }));
@@ -213,7 +224,7 @@
     for (const x of [-1, 1]) G.bij(blok(0.2, KH + 0.1, 2.25, 0.05), '#e9e4d8', TX + x * (KB / 2 + 0.05), KH / 2 + 0.1, TZ);
     G.bij(blok(KB + 0.5, 0.2, 1.75, 0.08), '#e9e4d8', TX, KH + 0.24, TZ - 0.32).bij(blok(KB + 0.3, 0.14, 1.55, 0.06), '#7db648', TX, KH + 0.38, TZ - 0.32);
     for (const x of [-1, 0.9]) G.bij(cil(0.07, 0.07, 0.35, 10), '#d5dbe2', TX + x, KH + 0.55, TZ - 0.5).bij(bol(0.12, 10), '#d5dbe2', TX + x, KH + 0.74, TZ - 0.5);
-    for (const y of [0.35, 0.65, 0.95, 1.2]) M.bij(blok(0.2, 0.035, 0.03, 0.01), '#2457e6', TX + KB / 2 - 0.2, y, TZ + 1.09);
+    for (const y of [0.35, 0.65, 0.95, 1.2]) M.bij(blok(0.2, 0.035, 0.03, 0.01), '#005eaa', TX + KB / 2 - 0.2, y, TZ + 1.09);
     const vat = new T.Mesh(blok(KB - 0.1, 1, 2, 0.01), new T.MeshStandardMaterial({ color: kleur('#2aa9ec'), roughness: 0.08, emissive: kleur('#0b6fb5'), emissiveIntensity: 0.4 })); scene.add(vat);
     const glas = new T.Mesh(blok(KB - 0.02, KH, 0.05, 0.01), new T.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.2, roughness: 0.03, depthWrite: false })); glas.position.set(TX, KH / 2 + 0.14, TZ + 1.06); scene.add(glas);
     vlekken.push([TX, TZ + 0.2, 2.5]);
@@ -223,18 +234,18 @@
     buis([[10.35, 3.5], [10.6, 3.5], [10.6, 1.5]], 0.13, '#5b7fa3', 0.2);
     buis([[11, 1.5], [11, 6.35], [10.75, 6.35]], 0.15, '#5b7fa3', 0.2);
     const TRANSPORT = [[10.4, 7.05], [13.1, 7.05], [13.1, -1.6]], NET = [TRANSPORT, [[13.1, -1.6], [8, -1.6]], [[11.1, -1.6], [11.1, -4.2], [8.2, -4.2]], [[11.1, -4.2], [13, -4.2]], [[13.1, 5.9], [12.45, 5.9]]];
-    NET.forEach((p, i) => buis(p, i ? 0.075 : 0.16, i ? '#58a6e8' : '#2457e6', i ? 0.1 : 0.2));
+    NET.forEach((p, i) => buis(p, i ? 0.075 : 0.16, i ? '#58a6e8' : '#005eaa', i ? 0.1 : 0.2));
     const LEKPLEK = [[13.1, 2.6], [11.7, 7.05], [8.5, -1.6]];
     const KN = 44, kralen = new T.InstancedMesh(bol(1, 10), new T.MeshStandardMaterial({ color: kleur('#bfeaff'), emissive: kleur('#4cc3ff'), emissiveIntensity: 0.9, roughness: 0.2 }), KN); kralen.frustumCulled = false; scene.add(kralen);
     const routes = NET.map(p => { let l = 0; const s = p.slice(1).map(([x, z], i) => { const [a, b] = p[i], d = Math.hypot(x - a, z - b), o = { a, b, x, z, d, van: l }; l += d; return o; }); return { s, l }; });
     const kraalRoute = Array.from({ length: KN }, (_, i) => i < 20 ? 0 : i < 28 ? 1 : i < 36 ? 2 : i < 40 ? 3 : 4); let stroom = 0;
     /* pompstation */
     const PX = 9.45, PZ = 6.45, pompen = [];
-    G.bij(blok(2.7, 0.14, 1.25, 0.05), '#cfc8b8', PX, 0.07, PZ); buis([[PX - 1.15, PZ + 0.45], [PX + 1.15, PZ + 0.45], [10.4, 7.05]].slice(0, 2), 0.09, '#2457e6', 0.32); M.bij(cil(0.1, 0.1, 0.35, 10), '#2457e6', 10.45, 0.28, 6.98, { r: [0, 0, PI / 2] });
+    G.bij(blok(2.7, 0.14, 1.25, 0.05), '#cfc8b8', PX, 0.07, PZ); buis([[PX - 1.15, PZ + 0.45], [PX + 1.15, PZ + 0.45], [10.4, 7.05]].slice(0, 2), 0.09, '#005eaa', 0.32); M.bij(cil(0.1, 0.1, 0.35, 10), '#005eaa', 10.45, 0.28, 6.98, { r: [0, 0, PI / 2] });
     vlekken.push([PX, PZ, 1.6]);
     for (let i = 0; i < 4; i++) { const g = new T.Group(), x = PX - 0.95 + i * 0.63; g.position.set(x, 0.14, PZ);
-      g.add(new Bak().bij(blok(0.4, 0.12, 0.8, 0.03), '#3a4654').bij(cil(0.2, 0.2, 0.42, 18), '#2f7de0', 0, 0.3, -0.14, { r: [PI / 2, 0, 0] }).bij(cil(0.24, 0.24, 0.16, 18), '#e8edf3', 0, 0.3, 0.2, { r: [PI / 2, 0, 0] }).bij(cil(0.07, 0.07, 0.3, 10), '#2457e6', 0, 0.3, 0.38, { r: [PI / 2, 0, 0] }).mesh(GLANS));
-      const fan = new Bak(); for (let k = 0; k < 4; k++) fan.bij(blok(0.05, 0.36, 0.03, 0.01), '#ffcf33', 0, 0, 0, { r: [0, 0, k * PI / 4] }); const f = fan.mesh(GLANS); f.position.set(0, 0.3, 0.3); g.add(f);
+      g.add(new Bak().bij(blok(0.4, 0.12, 0.8, 0.03), '#3a4654').bij(cil(0.2, 0.2, 0.42, 18), '#1c7cc4', 0, 0.3, -0.14, { r: [PI / 2, 0, 0] }).bij(cil(0.24, 0.24, 0.16, 18), '#e8edf3', 0, 0.3, 0.2, { r: [PI / 2, 0, 0] }).bij(cil(0.07, 0.07, 0.3, 10), '#005eaa', 0, 0.3, 0.38, { r: [PI / 2, 0, 0] }).mesh(GLANS));
+      const fan = new Bak(); for (let k = 0; k < 4; k++) fan.bij(blok(0.05, 0.36, 0.03, 0.01), '#f7a81b', 0, 0, 0, { r: [0, 0, k * PI / 4] }); const f = fan.mesh(GLANS); f.position.set(0, 0.3, 0.3); g.add(f);
       const lm = new T.MeshStandardMaterial({ color: 0xffffff }), l = new T.Mesh(bol(0.075, 10), lm); l.position.set(0, 0.56, -0.14); g.add(l); scene.add(g); pompen.push({ g, f, lm, v: 0 }); }
 
     /* stadje */
@@ -258,7 +269,7 @@
     huis(12.15, 4.15, 2);
     /* de kraan bij de woning */
     const KX = 11.95, KZ = 5.9;
-    M.bij(cil(0.11, 0.13, 1.15, 14), '#dfe7ef', KX + 0.42, 0.6, KZ).bij(new T.TorusGeometry(0.28, 0.1, 12, 20, PI), '#dfe7ef', KX + 0.14, 1.15, KZ).bij(cil(0.13, 0.11, 0.2, 14), '#dfe7ef', KX - 0.14, 1.07, KZ).bij(cil(0.05, 0.05, 0.22, 8), '#dfe7ef', KX + 0.42, 1.3, KZ).bij(blok(0.5, 0.09, 0.12, 0.03), '#2457e6', KX + 0.42, 1.42, KZ);
+    M.bij(cil(0.11, 0.13, 1.15, 14), '#dfe7ef', KX + 0.42, 0.6, KZ).bij(new T.TorusGeometry(0.28, 0.1, 12, 20, PI), '#dfe7ef', KX + 0.14, 1.15, KZ).bij(cil(0.13, 0.11, 0.2, 14), '#dfe7ef', KX - 0.14, 1.07, KZ).bij(cil(0.05, 0.05, 0.22, 8), '#dfe7ef', KX + 0.42, 1.3, KZ).bij(blok(0.5, 0.09, 0.12, 0.03), '#005eaa', KX + 0.42, 1.42, KZ);
     G.bij(blok(1.15, 0.07, 0.8, 0.03), '#cfc8b8', KX + 0.08, 0.035, KZ);
     const bakje = new T.Mesh(new T.CylinderGeometry(0.29, 0.23, 0.5, 24, 1, true), new T.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.4, roughness: 0.03, side: T.DoubleSide, depthWrite: false })); bakje.position.set(KX - 0.14, 0.32, KZ); scene.add(bakje);
     const waterMat = new T.MeshStandardMaterial({ color: kleur('#35b4f3'), roughness: 0.08, emissive: kleur('#0b6fb5'), emissiveIntensity: 0.3 });
@@ -296,6 +307,21 @@
     [[-1.9, -2.2], [-2.7, -1.95], [1.4, 2.1], [6.2, -6.5], [-6.9, 0.2]].forEach(([x, z], i) => { const s = new Bak().bij(knoest(0.25, 2), '#fdfaf3', 0, 0.32, 0, { s: [1.25, 1, 1] }).bij(bol(0.12, 10), '#3a3532', 0.32, 0.4, 0.04);
       for (const [a, b] of [[-0.15, 0.1], [0.15, 0.1], [-0.15, -0.1], [0.15, -0.1]]) s.bij(cil(0.03, 0.03, 0.2, 5), '#3a3532', a, 0.1, b);
       const m = s.mesh(); m.position.set(x, 0, z); m.rotation.y = i * 2; scene.add(m); beweeg.push(t => { m.rotation.z = Math.max(0, Math.sin(t * 0.7 + i * 2)) * -0.12; m.position.y = Math.max(0, Math.sin(t * 5 + i)) * 0.05 * (Math.sin(t * 0.4 + i * 3) > 0.8 ? 1 : 0); }); });
+    /* duinen met helmgras */
+    const duin = (x, z, b, h, d) => { G.bij(bol(1, 20), '#dcc186', x, -0.05, z, { s: [b, h, d] });
+      for (let i = 0; i < 26; i++) { const a = rnd() * 2 * PI, q = Math.sqrt(rnd()) * 0.8, u = Math.cos(a) * q, w = Math.sin(a) * q, y = h * Math.sqrt(1 - u * u - w * w) - 0.05;
+        for (let k = 0; k < 3; k++) W.bij(new T.ConeGeometry(0.022, 0.3 + rnd() * 0.14, 3), ['#8fa65a', '#a9b56a', '#7a9450'][k], x + u * b + (k - 1) * 0.045, y + 0.12, z + w * d, { r: [0, 0, (1 - k) * 0.28] }); } };
+    [[-4.1, -6.95, 1.5, 0.75, 0.42], [-1.6, -7, 1.9, 1.05, 0.4], [1.5, -6.95, 1.6, 0.8, 0.42], [4.3, -7, 1.9, 1.1, 0.4], [-7.35, 6.5, 0.6, 0.42, 0.7], [-7.5, 1.2, 0.5, 0.36, 0.9], [-7.45, -1.9, 0.5, 0.4, 0.8]].forEach(a => duin(...a));
+    /* bollenveld langs het pad */
+    ['#f39400', '#a91e5a', '#ffd34d', '#ffffff', '#ea574b'].forEach((k, v) => { for (let i = 0; i < 60; i++) { const x = -4.4 + v * 2.3 + (i % 20) * 0.105, z = 5.9 + Math.floor(i / 20) * 0.14 + (i % 2) * 0.03;
+      W.bij(cil(0.011, 0.011, 0.17, 3), '#4f8f35', x, 0.085, z).bij(bol(0.043, 6), k, x, 0.2, z, { s: [1, 1.3, 1] }); } });
+    /* windmolens */
+    [[6.2, -6.9, 2.05], [-3, -7, 1.8]].forEach(([x, z, h], n) => { G.bij(cil(0.035, 0.07, h, 10), '#f7f7f7', x, h / 2, z).bij(blok(0.13, 0.13, 0.3, 0.04), '#ffffff', x, h, z + 0.05);
+      const w = new Bak().bij(bol(0.075, 10), '#ffffff', 0, 0, 0); for (let i = 0; i < 3; i++) { const a = i * 2 * PI / 3; w.bij(blok(0.06, 0.72, 0.02, 0.008), '#ffffff', -Math.sin(a) * 0.38, Math.cos(a) * 0.38, 0, { r: [0, 0, a] }); }
+      const m = w.mesh(); m.position.set(x, h, z + 0.24); scene.add(m); beweeg.push((t, w) => { m.rotation.z = -t * (1.1 + n * 0.2) - w.storm * t * 0.8; }); });
+    /* vlinders */
+    for (let i = 0; i < 5; i++) { const g = new T.Group(), v = [-1, 1].map(k => { const m = new Bak().bij(bol(0.07, 8), ['#f39400', '#ffffff', '#ffd34d'][i % 3], 0.06, 0, 0, { s: [1, 0.1, 0.8] }).mesh(null, false); m.scale.x = k; g.add(m); return [m, k]; });
+      scene.add(g); beweeg.push((t, w) => { g.visible = w.storm < 0.3; const a = t * 0.35 + i * 1.9; g.position.set(-3 + i * 2.2 + Math.sin(a) * 1.3, 0.55 + Math.sin(a * 3.1) * 0.18, 5.9 + Math.cos(a * 1.4) * 0.45); g.rotation.y = a * 2; v.forEach(([m, k]) => { m.rotation.z = k * (0.2 + Math.abs(Math.sin(t * 11 + i)) * 0.9); }); }); }
     /* riet, waterlelies */
     for (let i = 0; i < 90; i++) { const z = -7.2 + rnd() * 14.4; if (z < -1) continue; const x = kust(z) - 0.35 - rnd() * 0.6, h = 0.55 + rnd() * 0.5, r = [0, 0, (rnd() - 0.5) * 0.25];
       W.bij(cil(0.018, 0.028, h, 4), '#7fa04a', x, h / 2 - 0.45, z, { r }); if (i % 3 === 0) G.bij(cil(0.045, 0.045, 0.2, 7), '#7a4f2c', x - r[2] * h * 0.4, h - 0.45, z, { r }); }
@@ -311,8 +337,8 @@
       beweeg.push(t => { const f = (t * 0.17 + i * 0.27) % 1, sprong = f < 0.16 ? f / 0.16 : -1; v.visible = sprong >= 0; const z0 = [6.2, 0.4, 3.8, 2.2][i], x0 = [-11.5, -10.6, -12, -12.8][i];
         v.position.set(x0 + sprong * 1.3, -0.55 + Math.sin(sprong * PI) * 0.85, z0); v.rotation.z = (0.5 - sprong) * 2; }); }
     /* wandelaars en een fietser op het pad */
-    ['#e5484d', '#2457e6', '#f0a22e', '#7a4fd0'].forEach((k, i) => { const fiets = i === 3, p = new Bak(); p.bij(cil(0.075, 0.1, 0.3, 10), k, 0, fiets ? 0.42 : 0.3, 0).bij(bol(0.09, 12), '#f2c9a0', 0, fiets ? 0.66 : 0.54, 0).bij(bol(0.094, 12), ['#5a3a22', '#e8c25a', '#2c2520', '#8a4a26'][i], -0.015, fiets ? 0.69 : 0.57, 0, { s: [1, 0.8, 1] });
-      if (fiets) p.bij(new T.TorusGeometry(0.14, 0.018, 6, 18), '#22282f', -0.2, 0.15, 0).bij(new T.TorusGeometry(0.14, 0.018, 6, 18), '#22282f', 0.2, 0.15, 0).bij(cil(0.018, 0.018, 0.4, 6), '#1fa06a', 0, 0.24, 0, { r: [0, 0, 1.3] }); else p.bij(cil(0.05, 0.05, 0.18, 8), '#3b4757', 0, 0.09, 0);
+    ['#e5484d', '#005eaa', '#f0a22e', '#7a4fd0'].forEach((k, i) => { const fiets = i === 3, p = new Bak(); p.bij(cil(0.075, 0.1, 0.3, 10), k, 0, fiets ? 0.42 : 0.3, 0).bij(bol(0.09, 12), '#f2c9a0', 0, fiets ? 0.66 : 0.54, 0).bij(bol(0.094, 12), ['#5a3a22', '#e8c25a', '#2c2520', '#8a4a26'][i], -0.015, fiets ? 0.69 : 0.57, 0, { s: [1, 0.8, 1] });
+      if (fiets) p.bij(new T.TorusGeometry(0.14, 0.018, 6, 18), '#22282f', -0.2, 0.15, 0).bij(new T.TorusGeometry(0.14, 0.018, 6, 18), '#22282f', 0.2, 0.15, 0).bij(cil(0.018, 0.018, 0.4, 6), '#5ea42f', 0, 0.24, 0, { r: [0, 0, 1.3] }); else p.bij(cil(0.05, 0.05, 0.18, 8), '#3b4757', 0, 0.09, 0);
       const m = p.mesh(); scene.add(m); beweeg.push((t, w) => { const L = 14.6, f = (t * (fiets ? 1.5 : 0.35 + i * 0.07) + i * 9) % (2 * L), heen = f < L; m.position.set(-7 + (heen ? f : 2 * L - f), Math.abs(Math.sin(t * (fiets ? 3 : 7) + i)) * 0.03 + 0.03, 6.66 + (i % 2) * 0.18); m.rotation.y = heen ? 0 : PI; m.visible = w.storm < 0.5 || fiets; }); });
     /* meeuwen */
     for (let i = 0; i < 4; i++) { const g = new T.Group(), v = new T.BufferGeometry(); v.setAttribute('position', new T.Float32BufferAttribute([0, 0, -0.07, 0, 0, 0.09, 0.42, 0.05, -0.02], 3)); v.computeVertexNormals(); const mt = new T.MeshStandardMaterial({ color: 0xffffff, side: T.DoubleSide, emissive: 0x777777 }), a = new T.Mesh(v, mt), b = new T.Mesh(v, mt); b.scale.x = -1; a.castShadow = b.castShadow = true; g.add(a, b); scene.add(g);
@@ -361,7 +387,7 @@
     /* ---------- Gebouwen ---------- */
     const uvStraal = new T.MeshBasicMaterial({ color: kleur('#b08cff'), transparent: true, opacity: 0.0, depthWrite: false, blending: T.AdditiveBlending });
     const glasMat = new T.MeshStandardMaterial({ color: kleur('#cdbcff'), transparent: true, opacity: 0.25, roughness: 0.04, side: T.DoubleSide, depthWrite: false });
-    const sterren = (b, n, y, z) => { for (let i = 0; i < n; i++) b.bij(bol(0.09, 10), '#ffcf33', (i - (n - 1) / 2) * 0.25, y, z); };
+    const sterren = (b, n, y, z) => { for (let i = 0; i < n; i++) b.bij(bol(0.09, 10), '#f7a81b', (i - (n - 1) / 2) * 0.25, y, z); };
     const maakGebouw = {
       zeef(n) {
         const g = new T.Group(), b = new Bak();
@@ -386,24 +412,24 @@
         return { g, zand, stap(dt, geb, v, t) { zm.color.copy(a).lerp(c, v * 0.95); if (geb.spoelt) zm.color.lerp(d, 0.6); zand.position.y = 0.92 + (geb.spoelt ? Math.sin(t * 22) * 0.03 : 0); if (geb.spoelt && Math.random() < dt * 40) deeltje(g.position0.x + (Math.random() - 0.5) * 1.8, 1, g.position0.z + (Math.random() - 0.5) * 2, Math.random() < v ? '#6f8f35' : '#d8f1ff', 0, 1.6, 0, 0.09, 0.6); } };
       },
       vlok(n) {
-        const g = new T.Group(), b = new Bak(); b.bij(new T.CylinderGeometry(1.28, 1.28, 1, 40, 1, true), '#dfe6ea', 0, 0.5, 0).bij(new T.TorusGeometry(1.22, 0.09, 10, 44), '#f6f4ee', 0, 1, 0, { r: [PI / 2, 0, 0] }).bij(blok(0.24, 0.08, 2.7, 0.03), '#3a4654', 0, 1.24, 0).bij(cil(0.17, 0.2, 0.34, 16), '#1fa06a', 0, 1.42, 0);
+        const g = new T.Group(), b = new Bak(); b.bij(new T.CylinderGeometry(1.28, 1.28, 1, 40, 1, true), '#dfe6ea', 0, 0.5, 0).bij(new T.TorusGeometry(1.22, 0.09, 10, 44), '#f6f4ee', 0, 1, 0, { r: [PI / 2, 0, 0] }).bij(blok(0.24, 0.08, 2.7, 0.03), '#3a4654', 0, 1.24, 0).bij(cil(0.17, 0.2, 0.34, 16), '#5ea42f', 0, 1.42, 0);
         for (const z of [-1.28, 1.28]) b.bij(blok(0.3, 1.25, 0.1, 0.03), '#3a4654', 0, 0.62, z); sterren(b, n, 0.5, 1.36); g.add(b.mesh());
         const wm = new T.MeshStandardMaterial({ roughness: 0.15 }), w = new T.Mesh(new T.CircleGeometry(1.2, 40), wm); w.rotation.x = -PI / 2; w.position.y = 0.92; w.receiveShadow = true; g.add(w);
-        const r = new Bak(); r.bij(cil(0.05, 0.05, 0.5, 8), '#e8edf3', 0, 0.2, 0); for (const a of [0, PI]) r.bij(blok(0.95, 0.1, 0.05, 0.02), '#ffcf33', Math.cos(a) * 0.55, 0.05, 0); const roer = r.mesh(GLANS); roer.position.y = 0.92; g.add(roer);
+        const r = new Bak(); r.bij(cil(0.05, 0.05, 0.5, 8), '#e8edf3', 0, 0.2, 0); for (const a of [0, PI]) r.bij(blok(0.95, 0.1, 0.05, 0.02), '#f7a81b', Math.cos(a) * 0.55, 0.05, 0); const roer = r.mesh(GLANS); roer.position.y = 0.92; g.add(roer);
         const v = new Bak(); for (let i = 0; i < 22; i++) { const a = i * 2.4, q = 0.25 + (i % 7) * 0.13; v.bij(knoest(0.05 + (i % 4) * 0.022, 1), ['#c9b45e', '#a8a24a', '#ddcb80'][i % 3], Math.cos(a) * q, 0, Math.sin(a) * q); } const vl = v.mesh(null, false); vl.position.y = 0.94; g.add(vl);
         const a = kleur('#8fc3b4'), c = kleur('#7d7a3a'); return { g, stap(dt, geb, vol, t) { roer.rotation.y += dt * (geb.spoelt ? 0.2 : 1.1); vl.rotation.y += dt * 0.55; wm.color.copy(a).lerp(c, vol); vl.position.y = 0.94 - (geb.spoelt ? 0.25 : 0) + Math.sin(t * 2) * 0.01; } };
       },
       h2o2() {
         const g = new T.Group(), b = new Bak(), m = new Bak();
-        b.bij(blok(1.7, 0.12, 0.75, 0.04), '#3a4654', 0, 0.12, 1.2).bij(blok(1.7, 0.12, 0.6, 0.04), '#3a4654', 0, 0.12, -1.15).bij(blok(0.5, 0.3, 0.05, 0.02), '#ffcf33', 0, 0.75, 1.56).bij(blok(0.34, 0.07, 0.06, 0.02), '#1c1a20', 0, 0.75, 1.575);
-        b.bij(blok(0.34, 0.6, 0.34, 0.04), '#2457e6', 0.62, 0.45, -1.15).bij(cil(0.05, 0.05, 1.35, 8), '#8d9aa6', 0, 0.8, -1.15); g.add(b.mesh());
+        b.bij(blok(1.7, 0.12, 0.75, 0.04), '#3a4654', 0, 0.12, 1.2).bij(blok(1.7, 0.12, 0.6, 0.04), '#3a4654', 0, 0.12, -1.15).bij(blok(0.5, 0.3, 0.05, 0.02), '#f7a81b', 0, 0.75, 1.56).bij(blok(0.34, 0.07, 0.06, 0.02), '#1c1a20', 0, 0.75, 1.575);
+        b.bij(blok(0.34, 0.6, 0.34, 0.04), '#005eaa', 0.62, 0.45, -1.15).bij(cil(0.05, 0.05, 1.35, 8), '#8d9aa6', 0, 0.8, -1.15); g.add(b.mesh());
         for (const x of [-0.42, 0.42]) m.bij(cil(0.38, 0.38, 1, 26), '#f4f7fa', x, 0.68, 1.18).bij(bol(0.38, 20), '#f4f7fa', x, 1.18, 1.18, { s: [1, 0.4, 1] }).bij(cil(0.39, 0.39, 0.1, 26), '#22b8cf', x, 0.98, 1.18);
         m.bij(cil(0.055, 0.055, 2.4, 10), '#22b8cf', 0, 1.42, 0, { r: [PI / 2, 0, 0] }).bij(cil(0.05, 0.05, 0.3, 10), '#22b8cf', 0, 1.29, 1.18).bij(cil(0.09, 0.05, 0.22, 12), '#22b8cf', 0, 1.3, 0); g.add(m.mesh(GLANS));
         return { g, stap(dt) { if (Math.random() < dt * 7) deeltje(g.position0.x + (Math.random() - 0.5) * 0.06, 1.15, g.position0.z, '#c9fbff', 0, -0.5, 0, 0.05, 0.42); } };
       },
       kool(n) {
-        const g = new T.Group(), b = new Bak(), m = new Bak(); for (const z of [-1.22, 1.22]) b.bij(blok(2.3, 1.05, 0.2, 0.05), '#4a5563', 0, 0.52, z); for (const x of [-1.05, 1.05]) for (const z of [-0.95, 0.95]) b.bij(blok(0.2, 1.05, 0.6, 0.05), '#4a5563', x, 0.52, z); for (const x of [-1.05, 1.05]) b.bij(blok(0.22, 0.16, 1.4, 0.04), '#1fa06a', x, 1.02, 0); b.bij(blok(1.5, 0.12, 0.05, 0.02), '#1fa06a', 0, 0.76, 1.33); sterren(b, n, 0.4, 1.36); g.add(b.mesh());
-        for (const x of [-0.6, 0.6]) m.bij(cil(0.36, 0.36, 1.2, 24), '#e8edf3', x, 1.25, -0.95).bij(bol(0.36, 20), '#e8edf3', x, 1.85, -0.95, { s: [1, 0.55, 1] }).bij(cil(0.375, 0.375, 0.12, 24), '#1fa06a', x, 1.5, -0.95); m.bij(cil(0.06, 0.06, 1.2, 10), '#8d9aa6', 0, 2.05, -0.95, { r: [0, 0, PI / 2] }); g.add(m.mesh(GLANS));
+        const g = new T.Group(), b = new Bak(), m = new Bak(); for (const z of [-1.22, 1.22]) b.bij(blok(2.3, 1.05, 0.2, 0.05), '#4a5563', 0, 0.52, z); for (const x of [-1.05, 1.05]) for (const z of [-0.95, 0.95]) b.bij(blok(0.2, 1.05, 0.6, 0.05), '#4a5563', x, 0.52, z); for (const x of [-1.05, 1.05]) b.bij(blok(0.22, 0.16, 1.4, 0.04), '#5ea42f', x, 1.02, 0); b.bij(blok(1.5, 0.12, 0.05, 0.02), '#5ea42f', 0, 0.76, 1.33); sterren(b, n, 0.4, 1.36); g.add(b.mesh());
+        for (const x of [-0.6, 0.6]) m.bij(cil(0.36, 0.36, 1.2, 24), '#e8edf3', x, 1.25, -0.95).bij(bol(0.36, 20), '#e8edf3', x, 1.85, -0.95, { s: [1, 0.55, 1] }).bij(cil(0.375, 0.375, 0.12, 24), '#5ea42f', x, 1.5, -0.95); m.bij(cil(0.06, 0.06, 1.2, 10), '#8d9aa6', 0, 2.05, -0.95, { r: [0, 0, PI / 2] }); g.add(m.mesh(GLANS));
         const k = new Bak(); for (let i = 0; i < 150; i++) k.bij(knoest(0.075 + (i % 5) * 0.012, 0), ['#23272d', '#31373f', '#181b20'][i % 3], ((i * 0.618) % 1 - 0.5) * 1.95, (i % 3) * 0.02, ((i * 0.3819 + i * 0.07) % 1 - 0.5) * 2.2); k.bij(blok(2, 0.1, 2.3, 0.01), '#1a1d22', 0, -0.05, 0); const km = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.45, emissive: kleur('#f08a24'), emissiveIntensity: 0 }), bed = k.mesh(km); bed.position.y = 0.9; g.add(bed);
         return { g, stap(dt, geb, v, t) { km.emissiveIntensity = v * 0.35; bed.position.y = 0.9 + (geb.spoelt ? -Math.sin(Math.min(1, geb.spoelt / 2.4) * PI) * 0.4 : 0); } };
       },
@@ -479,7 +505,7 @@
       const avondDeel = klem(Math.max((dagdeel - 0.74) / 0.2, (0.3 - dagdeel) / 0.1), 0, 1); // donker vóór zes uur en na zonsondergang
       c1.copy(ochtend).lerp(middag, klem((dagdeel - 0.1) / 0.3, 0, 1)).lerp(avond, avondDeel); zon.color.copy(c1);
       zon.intensity = 2.25 * (1 - 0.45 * avondDeel) * (1 - 0.6 * weer.storm); hemel.intensity = 0.45 - 0.12 * avondDeel; licht.value = (1 - 0.3 * avondDeel) * (1 - 0.3 * weer.storm);
-      zon.position.set(meng(-11, 11, dagdeel), 17 - 5 * avondDeel, 9); raamMat.emissiveIntensity = Math.max(avondDeel * 1.6, weer.storm * 0.9); bolMat.emissiveIntensity = raamMat.emissiveIntensity * 1.4; gloedMat.opacity = Math.min(1, raamMat.emissiveIntensity * 0.75); avondNu = avondDeel;
+      zon.position.set(meng(-11, 11, dagdeel), 17 - 5 * avondDeel, 9); zonr.value.copy(zon.position).normalize(); raamMat.emissiveIntensity = Math.max(avondDeel * 1.6, weer.storm * 0.9); bolMat.emissiveIntensity = raamMat.emissiveIntensity * 1.4; gloedMat.opacity = Math.min(1, raamMat.emissiveIntensity * 0.75); avondNu = avondDeel;
       beweeg.forEach(f => f(t, weer)); wieken.rotation.z -= dt * (0.7 + weer.storm * 3.5);
       const open = !bezig || spel.inlaat !== 'dicht'; schuif.position.y += ((open ? 1.0 : 0.42) - schuif.position.y) * Math.min(1, dt * 6);
       regen.visible = weer.storm > 0.05; if (regen.visible) { regen.material.opacity = weer.storm * 0.55; rs.forEach((r, i) => { r[1] -= dt * 14; if (r[1] < 0) r[1] += 9; rp.set([r[0], r[1], r[2], r[0] + 0.08, r[1] + 0.42, r[2]], i * 6); }); rg.attributes.position.needsUpdate = true; }
@@ -487,8 +513,9 @@
       // gebouwen
       vakken.forEach((v, i) => { const b = spel.gebouwen[i], sl = b ? b.type + b.niveau : '';
         if (sl !== v.sleutel) { if (v.model) v.groep.remove(v.model.g); v.model = null; v.sleutel = sl; if (b) { v.model = maakGebouw[b.type](b.niveau); v.model.g.position0 = PLEKKEN[i]; v.groep.add(v.model.g); v.pop = 0; } }
-        if (v.model) { v.pop = Math.min(1, (v.pop || 0) + dt * 2.6); const p = v.pop, e = 1 + Math.sin(p * PI * 2.2) * 0.22 * (1 - p); v.model.g.scale.set(1 + (e - 1) * -0.5, Math.max(0.05, p < 0.25 ? p * 4 * e : e), 1 + (e - 1) * -0.5); v.model.stap(dt, b, spel.vulling(i), t); }
-        const wil = wijs && !b ? (wijs.nr === i ? 0.8 : 0.3 + Math.sin(t * 5) * 0.1) : wijs && wijs.nr === i ? 0.3 : 0; const o = v.gloei.material; o.opacity += (wil - o.opacity) * Math.min(1, dt * 12); v.gloei.visible = o.opacity > 0.01; });
+        if (v.model) { v.pop = Math.min(1, (v.pop || 0) + dt * 2.6); const p = v.pop, e = 1 + Math.sin(p * PI * 2.2) * 0.22 * (1 - p); v.model.g.scale.set(1 + (e - 1) * -0.5, Math.max(0.05, p < 0.25 ? p * 4 * e : e), 1 + (e - 1) * -0.5); v.model.stap(dt, b, spel.vulling(i), t);
+          const mee = wijs && wijs.van === i && wijs.punt, mp = v.model.g.position; if (mee) mp.set(mee.x - PLEKKEN[i].x, 0.7, mee.z - PLEKKEN[i].z); else mp.set(0, 0, 0); }
+        const wil = wijs && !b ? (wijs.nr === i ? 0.8 : 0.3 + Math.sin(t * 5) * 0.1) : wijs && wijs.nr === i ? (wijs.van >= 0 && wijs.van !== i ? 0.8 : 0.3) : 0; const o = v.gloei.material; o.opacity += (wil - o.opacity) * Math.min(1, dt * 12); v.gloei.visible = o.opacity > 0.01; });
 
       // druppels
       const gezien = new Set();
@@ -515,8 +542,8 @@
     function gebeurtenis(e) {
       const p = e.nr !== undefined && PLEKKEN[e.nr];
       if (e.soort === 'zuiver') { const v = vakken[e.nr].model; if (v && v.flits && e.log) v.flits(); if (e.n || e.log) plons(p.x, 1, p.z, VUILKLEUR[e.n ? e.vuil : 'b'], 3 + Math.min(6, e.n) * 2, 0.7); }
-      else if (e.soort === 'gerepareerd') plons(LEKPLEK[e.lek][0], 0.3, LEKPLEK[e.lek][1], '#ffcf33', 14, 1.4);
-      else if (e.soort === 'gebouwd' || e.soort === 'verbeterd' || e.soort === 'weg') plons(p.x, 0.4, p.z, e.soort === 'verbeterd' ? '#ffcf33' : '#e8ddc4', 18, 1.7);
+      else if (e.soort === 'gerepareerd') plons(LEKPLEK[e.lek][0], 0.3, LEKPLEK[e.lek][1], '#f7a81b', 14, 1.4);
+      else if (e.soort === 'gebouwd' || e.soort === 'verbeterd' || e.soort === 'weg') plons(p.x, 0.4, p.z, e.soort === 'verbeterd' ? '#f7a81b' : '#e8ddc4', 18, 1.7);
       else if (e.soort === 'schoon') plons(p.x, 1, p.z, '#a8e4ff', 16, 1.2);
       else if (e.soort === 'goed' || e.soort === 'fout') { const v = druppels.get(e.id), goed = e.soort === 'goed'; if (v) { druppels.delete(e.id); vliegers.push({ v, t: 0, goed, duur: goed ? 0.9 : 1.7, hoog: goed ? 1.6 : 4.5, van: [LX, 2, LZ], naar: goed ? [TX, 1.4, TZ] : [-10.5, -0.4, 1 + Math.random() * 4] }); v.g.visible = true; if (goed) v.vuil.clear(); }
         const k = kleur(goed ? '#22c55e' : '#ef3b3b'); lampMat.color.copy(k); lampMat.emissive.copy(k); lampTijd = 0.7; }
@@ -534,9 +561,10 @@
     }
     const straal = new T.Raycaster(), vlak = new T.Plane(new T.Vector3(0, 1, 0), -0.6), punt = new T.Vector3();
     function plekBij(px, py) { straal.setFromCamera({ x: px / B * 2 - 1, y: 1 - py / H * 2 }, cam); if (!straal.ray.intersectPlane(vlak, punt)) return -1; let best = -1, af = 1; PLEKKEN.forEach(p => { const a = Math.max(Math.abs(p.x - punt.x) / 1.75, Math.abs(p.z - punt.z) / 1.95); if (a < af) { af = a; best = p.nr; } }); return best; }
+    function grondBij(px, py) { straal.setFromCamera({ x: px / B * 2 - 1, y: 1 - py / H * 2 }, cam); return straal.ray.intersectPlane(vlak, punt) ? { x: punt.x, z: punt.z } : null; }
     function scherm(x, y, z) { vec.set(x, y, z).project(cam); return [(vec.x + 1) / 2 * B, (1 - vec.y) / 2 * H]; }
 
-    return { stap, gebeurtenis, wis, maat, plekBij, scherm, wijs(w) { wijs = w; }, KELDER: [TX, 2, TZ], LAB: [LX, 2.9, LZ], info: R.info, LEKPLEK, get avond() { return avondNu; },
+    return { stap, gebeurtenis, wis, maat, plekBij, grondBij, scherm, wijs(w) { wijs = w; }, KELDER: [TX, 2, TZ], LAB: [LX, 2.9, LZ], info: R.info, LEKPLEK, get avond() { return avondNu; },
       naambordjes: { bekken: [-11.4, 0.5, -4.4], lab: [LX, 0.9, LZ + 1.2], kelder: [TX, 0.2, TZ + 1.3], pompen: [PX, 0.95, PZ], transport: [11.9, 0, 7.6], distributie: [11.2, 0.2, -3.1], woning: [12.1, 1.5, 4.3], meer: [-11.3, 0, 3.4] } };
   }
   window.Wereld = { maak };

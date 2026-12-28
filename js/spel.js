@@ -21,11 +21,11 @@
     zeef: svg('60 56', '<rect x="6" y="8" width="10" height="42" rx="3" fill="#e07b39"/><rect x="44" y="8" width="10" height="42" rx="3" fill="#e07b39"/><rect x="3" y="4" width="54" height="7" rx="3" fill="#c4622a"/><path d="M22 12v36M30 12v36M38 12v36" stroke="#9aa8b5" stroke-width="3.500"/><path d="M12 40q9-6 18 0t18 0v10H12z" fill="#3fb9ee" opacity=".75"/><path d="m18 30 14-7M20 22l8 9" stroke="#8a5a33" stroke-width="3.500" stroke-linecap="round"/>'),
     zand: svg('60 56', '<rect x="5" y="14" width="50" height="37" rx="5" fill="#dfe4ea"/><path d="M10 24h40v18H10z" fill="#f0c65c"/><path d="M10 42h40v5H10z" fill="#a9977c"/><path d="M10 18q5-3 10 0t10 0 10 0 10 0v7H10z" fill="#6fa52c"/><g fill="#c99a35"><circle cx="17" cy="31" r="1.800"/><circle cx="26" cy="36" r="1.800"/><circle cx="35" cy="30" r="1.800"/><circle cx="43" cy="36" r="1.800"/></g><path d="M30 3c4 5 5 7 5 8.500a5 5 0 0 1-10 0C25 10 26 8 30 3z" fill="#3fb9ee"/>'),
     uv: svg('60 56', '<rect x="4" y="16" width="52" height="26" rx="13" fill="#d9ceff"/><path d="M14 23h32M14 29h32M14 35h32" stroke="#8b5cf6" stroke-width="3.500" stroke-linecap="round"/><rect x="8" y="12" width="7" height="34" rx="3" fill="#5a45b8"/><rect x="45" y="12" width="7" height="34" rx="3" fill="#5a45b8"/><path d="M22 9V4M30 9V3M38 9V4M22 49v4M30 49v5M38 49v4" stroke="#b68cff" stroke-width="3" stroke-linecap="round"/>'),
-    vlok: svg('60 56', '<path d="M7 14h46v26a10 10 0 0 1-10 10H17A10 10 0 0 1 7 40z" fill="#dfe4ea"/><path d="M11 20h38v19a7 7 0 0 1-7 7H18a7 7 0 0 1-7-7z" fill="#8fbfae"/><g fill="#b9a34d"><circle cx="19" cy="39" r="4.500"/><circle cx="27" cy="41" r="3.500"/><circle cx="41" cy="38" r="5"/><circle cx="45" cy="28" r="2.500"/><circle cx="16" cy="27" r="2"/></g><path d="M30 4v28M20 32h20" stroke="#3a4654" stroke-width="3.500" stroke-linecap="round"/><rect x="23" y="3" width="14" height="8" rx="3" fill="#1fa06a"/>'),
+    vlok: svg('60 56', '<path d="M7 14h46v26a10 10 0 0 1-10 10H17A10 10 0 0 1 7 40z" fill="#dfe4ea"/><path d="M11 20h38v19a7 7 0 0 1-7 7H18a7 7 0 0 1-7-7z" fill="#8fbfae"/><g fill="#b9a34d"><circle cx="19" cy="39" r="4.500"/><circle cx="27" cy="41" r="3.500"/><circle cx="41" cy="38" r="5"/><circle cx="45" cy="28" r="2.500"/><circle cx="16" cy="27" r="2"/></g><path d="M30 4v28M20 32h20" stroke="#3a4654" stroke-width="3.500" stroke-linecap="round"/><rect x="23" y="3" width="14" height="8" rx="3" fill="#5ea42f"/>'),
     h2o2: svg('60 56', '<rect x="14" y="12" width="32" height="40" rx="9" fill="#eef3f7"/><rect x="14" y="20" width="32" height="6" fill="#22b8cf"/><rect x="23" y="5" width="14" height="9" rx="3" fill="#22b8cf"/><text x="30" y="43" font-size="13" font-weight="800" text-anchor="middle" fill="#16202c">H₂O₂</text>'),
     zout: svg('60 56', '<path d="M4 36q7-6 13 0t13 0 13 0 13 0v16H4z" fill="#8fc3c8"/><g fill="#fff" stroke="#8d9aa6" stroke-width="2"><path d="M20 10h12v12H20zM35 17h10v10H35zM12 24h9v9h-9z"/></g>'),
-    kool: svg('60 56', '<rect x="12" y="6" width="36" height="45" rx="13" fill="#dfe4ea"/><rect x="12" y="15" width="36" height="5" fill="#1fa06a"/><path d="M17 25h26v14a7 7 0 0 1-7 7H24a7 7 0 0 1-7-7z" fill="#23272d"/><g fill="#5a636e"><circle cx="23" cy="30" r="2"/><circle cx="31" cy="34" r="2"/><circle cx="38" cy="29" r="2"/><circle cx="26" cy="40" r="2"/><circle cx="36" cy="40" r="2"/></g><path d="M30 1v5M30 51v4" stroke="#8d9aa6" stroke-width="4" stroke-linecap="round"/>'),
-    pomp: svg('60 56', '<rect x="6" y="44" width="48" height="7" rx="3" fill="#3a4654"/><circle cx="24" cy="29" r="16" fill="#2f7de0"/><circle cx="24" cy="29" r="9" fill="#fff"/><path d="M24 22v14M17 29h14" stroke="#f0b400" stroke-width="4" stroke-linecap="round"/><path d="M38 20h16v11H40z" fill="#2457e6"/>'),
+    kool: svg('60 56', '<rect x="12" y="6" width="36" height="45" rx="13" fill="#dfe4ea"/><rect x="12" y="15" width="36" height="5" fill="#5ea42f"/><path d="M17 25h26v14a7 7 0 0 1-7 7H24a7 7 0 0 1-7-7z" fill="#23272d"/><g fill="#5a636e"><circle cx="23" cy="30" r="2"/><circle cx="31" cy="34" r="2"/><circle cx="38" cy="29" r="2"/><circle cx="26" cy="40" r="2"/><circle cx="36" cy="40" r="2"/></g><path d="M30 1v5M30 51v4" stroke="#8d9aa6" stroke-width="4" stroke-linecap="round"/>'),
+    pomp: svg('60 56', '<rect x="6" y="44" width="48" height="7" rx="3" fill="#3a4654"/><circle cx="24" cy="29" r="16" fill="#2f7de0"/><circle cx="24" cy="29" r="9" fill="#fff"/><path d="M24 22v14M17 29h14" stroke="#f0b400" stroke-width="4" stroke-linecap="round"/><path d="M38 20h16v11H40z" fill="#005eaa"/>'),
     huis: svg('60 56', '<path d="M8 26 30 6l22 20v25H8z" fill="#e9d9b6"/><path d="M4 28 30 4l26 24" fill="none" stroke="#c4472f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 28h14a5 5 0 0 1 5 5v3h-7v-2H20z" fill="#8d9aa6"/><path d="M35.500 38v9" stroke="#3fb9ee" stroke-width="5" stroke-linecap="round"/>'),
     bekken: svg('60 56', '<path d="M3 20h54l-7 28H10z" fill="#7db648"/><path d="M10 24h40l-5 19H15z" fill="#3fa8dc"/><path d="M17 31q4-3 8 0t8 0 8 0" stroke="#fff" stroke-width="2.500" fill="none" stroke-linecap="round"/><path d="M24 8h12v14H24z" fill="#dc2f2f"/><path d="M20 6h20" stroke="#5b6472" stroke-width="4" stroke-linecap="round"/>'),
     olie: svg('60 56', '<path d="M6 30h42l-6 14H13z" fill="#7b1f24"/><rect x="31" y="16" width="11" height="14" rx="2" fill="#dfe4ea"/><circle cx="17" cy="26" r="5" fill="#9aa8b5"/><path d="M4 47q13-7 26 0t26-2v8H4z" fill="#1c1a20"/>'),
@@ -44,6 +44,9 @@
 
   let spel, wereld, pauze = false, gekozen = null, sleep = null, open = -1, wacht = 0, raad = {};
   const labels = $('labels'), meters = PLEKKEN.map(p => { const b = document.createElement('button'); b.className = 'meter'; b.hidden = true; b.innerHTML = I.spoel; b.onclick = () => { if (spel.spoel(p.nr)) dicht(); }; labels.append(b); return b; });
+
+  let fouten = []; // stappen op een verkeerde plek
+  const tekens = PLEKKEN.map((p, i) => { const b = document.createElement('button'); b.className = 'teken'; b.hidden = true; b.textContent = '!'; b.onclick = () => { if (kan()) { Geluid.wakker(); Geluid.speel('tik'); paneel(i); } }; $('labels').append(b); return b; });
 
   const oud = {}, als = (k, v, f) => { if (oud[k] !== v) { oud[k] = v; f(v); } }; // alleen bijwerken wat verandert
 
@@ -108,18 +111,24 @@
     als('meer', spel.meer, v => document.querySelectorAll('#meerkraan button').forEach(b => { b.classList.toggle('aan', b.dataset.meer === v); b.setAttribute('aria-pressed', b.dataset.meer === v); }));
     als('borden', [spel.fase === 'bouw', spel.dag].join(), () => { for (const k in borden) borden[k].style.opacity = spel.fase === 'bouw' && (k !== 'bekken' || spel.heeftBekken) ? 1 : 0; });
     als('lek', spel.lek, n => { lekknop.hidden = n < 0; if (n >= 0) { const [x, z] = wereld.LEKPLEK[n], [a, b] = wereld.scherm(x, 0.2, z); lekknop.style.transform = `translate(${Math.min(innerWidth - 80, a)}px,${b}px)`; } });
-    als('avond', wereld.avond.toFixed(2), v => ($('hemel').style.opacity = v)); logpil(); net(); zoutpil();
+    als('avond', wereld.avond.toFixed(2), v => ($('hemel').style.opacity = v)); logpil(); net(); zoutpil(); volgordetekens();
     als('geld', spel.geld, g => { $('geld').textContent = g; document.querySelectorAll('.koop').forEach(k => k.classList.toggle('duur', TYPES[k.dataset.type].prijs > g)); if (open >= 0) paneel(open); });
     document.querySelectorAll('.koop').forEach(k => { k.classList.toggle('gekozen', k.dataset.type === gekozen); k.classList.toggle('wenk', !gekozen && spel.fase === 'bouw' && k.dataset.type === spel.info.nieuw && !spel.gebouwen.some(b => b && b.type === k.dataset.type)); });
     meters.forEach((m, i) => { const b = spel.gebouwen[i], v = spel.vulling(i), zien = !!b && !!TYPES[b.type].vol && (v > 0.12 || b.spoelt > 0) && spel.fase === 'dag'; m.hidden = !zien; if (!zien) return;
       m.style.setProperty('--v', v.toFixed(2)); m.className = 'meter' + (b.spoelt ? ' bezig' : v >= 1 ? ' vol' : v > 0.7 ? ' bijna' : ''); als('m' + i, b.type, t => m.setAttribute('aria-label', `${TYPES[t].naam} ${TYPES[t].knop.toLowerCase()}`)); });
+  }
+  function volgordetekens() {
+    als('volgorde', spel.gebouwen.map(g => g ? g.type : '-').join(), () => { fouten = spel.volgorde(); });
+    tekens.forEach((b, i) => { const f = spel.fase === 'bouw' && !(sleep && sleep.van === i && sleep.los) && fouten.find(x => x.nr === i); b.hidden = !f; if (f) als('teken' + i, f.type, t => b.setAttribute('aria-label', `${TYPES[t].naam} staat op een verkeerde plek`)); });
   }
   function winkel() {
     $('winkel').innerHTML = Object.keys(TYPES).filter(t => spel.beschikbaar(t)).map(t => `<button class="koop${TYPES[t].prijs > spel.geld ? ' duur' : ''}" data-type="${t}">${I[t]}<b>${TYPES[t].naam}</b><span class="prijs"><i class="munt"></i>${TYPES[t].prijs}</span></button>`).join('');
   }
 
   /* ---------- Bouwen: slepen, of eerst tikken en dan een plek tikken ---------- */
-  const kies = t => { gekozen = t; wereld.wijs(t ? { nr: -1 } : null); };
+  let verhuis = -1; // stap die met tikken verplaatst wordt
+  const hoogte = e => e.clientY - (e.pointerType === 'touch' ? 28 : 0); // boven de vinger, zodat je ziet waar je bent
+  const kies = t => { gekozen = t; verhuis = -1; wereld.wijs(t ? { nr: -1 } : null); };
   function zetNeer(type, nr) {
     if (nr < 0) return false;
     if (spel.gebouwen[nr]) { meld('Hier staat al iets. Kies een lege plek.'); return false; }
@@ -135,17 +144,25 @@
   $('winkel').addEventListener('click', e => { if (e.detail === 0 && e.target.closest('.koop')) kies(e.target.closest('.koop').dataset.type); }); // toetsenbord
   addEventListener('pointermove', e => {
     if (!sleep || e.pointerId !== sleep.id) return; if (Math.hypot(e.clientX - sleep.x, e.clientY - sleep.y) > 14) sleep.los = true;
-    if (sleep.los) wereld.wijs({ nr: wereld.plekBij(e.clientX, e.clientY - (e.pointerType === 'touch' ? 28 : 0)) });
+    if (!sleep.los) return; const nr = wereld.plekBij(e.clientX, hoogte(e));
+    wereld.wijs(sleep.van >= 0 ? { nr, van: sleep.van, punt: wereld.grondBij(e.clientX, hoogte(e)) } : { nr });
   });
   const los = e => {
     if (!sleep || e.pointerId !== sleep.id) return; const s = sleep; sleep = null;
+    if (s.van >= 0) { // een stap die er al staat
+      if (s.los) { if (e.type === 'pointerup' && kan()) spel.verplaats(s.van, wereld.plekBij(e.clientX, hoogte(e))); kies(null); }
+      else if (e.type === 'pointerup' && s.was !== s.van) { Geluid.speel('tik'); paneel(s.van); }
+      return;
+    }
     if (!s.los) { if (s.was) kies(null); else if (spel.dag === 0) meld('Tik nu op een gele plek.'); return; }
-    if (e.type === 'pointerup') zetNeer(s.type, wereld.plekBij(e.clientX, e.clientY - (e.pointerType === 'touch' ? 28 : 0))); kies(null);
+    if (e.type === 'pointerup') zetNeer(s.type, wereld.plekBij(e.clientX, hoogte(e))); kies(null);
   };
   addEventListener('pointerup', los); addEventListener('pointercancel', los);
   $('wereld').addEventListener('pointerdown', e => {
-    if (!kan() || sleep) return; Geluid.wakker(); const nr = wereld.plekBij(e.clientX, e.clientY), was = open; dicht();
+    if (!kan() || sleep) return; Geluid.wakker(); const nr = wereld.plekBij(e.clientX, e.clientY), was = open, van = verhuis; dicht();
+    if (van >= 0) { kies(null); stil(); if (nr >= 0) spel.verplaats(van, nr); return; }
     if (nr < 0) return kies(null);
+    if (spel.gebouwen[nr] && spel.fase === 'bouw') { kies(null); sleep = { id: e.pointerId, van: nr, x: e.clientX, y: e.clientY, los: false, was }; e.preventDefault(); return; }
     if (spel.gebouwen[nr]) { kies(null); if (was !== nr) { Geluid.speel('tik'); paneel(nr); } }
     else if (gekozen) { if (zetNeer(gekozen, nr)) kies(null); }
     else meld('Sleep hier een gebouw naartoe.');
@@ -160,14 +177,16 @@
   }
   function paneel(nr) {
     const g = spel.gebouwen[nr]; if (!g) return dicht(); open = nr; const t = TYPES[g.type], p = $('paneel'), prijs = spel.verbeterPrijs(g.type, g.niveau);
-    p.innerHTML = `<h2>${t.naam} <span class="niveau">${'★'.repeat(g.niveau)}</span></h2><p>${t.doet} ${wat(g.type, g.niveau)}</p><div class="knoppen">
+    const mis = spel.volgorde().find(x => x.nr === nr);
+    p.innerHTML = `<h2>${t.naam} <span class="niveau">${'★'.repeat(g.niveau)}</span></h2>${mis ? `<p class="mis">${mis.tekst}</p>` : ''}<p>${t.doet} ${wat(g.type, g.niveau)}</p><div class="knoppen">
       ${t.vol && spel.fase === 'dag' ? `<button class="eerst" data-doe="spoel">${t.knop}</button>` : ''}
       ${g.niveau < (t.max || 3) ? `<button data-doe="beter" ${prijs > spel.geld ? 'disabled' : ''}>Sterker maken<span><i class="munt"></i>${prijs}</span></button>` : ''}
+      ${spel.fase === 'bouw' ? '<button data-doe="verplaats">Verplaatsen<span>gratis</span></button>' : ''}
       <button data-doe="weg">Weghalen<span><i class="munt"></i>+${spel.terug(nr)}</span></button></div>`;
     p.hidden = false; const [x, y] = wereld.scherm(PLEKKEN[nr].x, 0.8, PLEKKEN[nr].z), b = p.offsetWidth, h = p.offsetHeight, rechts = x + 70 + b < innerWidth - 10;
     p.style.left = Math.max(10, rechts ? x + 70 : x - 70 - b) + 'px'; p.style.top = Math.max(64, Math.min(innerHeight - h - 14, y - h / 2)) + 'px'; wereld.wijs({ nr });
   }
-  $('paneel').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const nr = open; if (b.dataset.doe === 'beter') { spel.verbeter(nr); paneel(nr); } else { if (b.dataset.doe === 'spoel') spel.spoel(nr); else spel.weg(nr); dicht(); } });
+  $('paneel').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const nr = open; if (b.dataset.doe === 'verplaats') { dicht(); verhuis = nr; wereld.wijs({ nr: -1, van: nr }); meld('Tik op de nieuwe plek.', false, 5000); } else if (b.dataset.doe === 'beter') { spel.verbeter(nr); paneel(nr); } else { if (b.dataset.doe === 'spoel') spel.spoel(nr); else spel.weg(nr); dicht(); } });
 
   /* ---------- Schermen ---------- */
   function kaart(html, knoppen) { dicht(); kies(null); $('kaart').innerHTML = html + '<div class="rij"></div>'; knoppen.forEach(([t, f, c]) => { const b = document.createElement('button'); b.className = c || 'hoofd'; b.textContent = t; b.onclick = () => { Geluid.wakker(); Geluid.speel('tik'); $('scherm').hidden = true; f(); }; $('kaart').lastChild.append(b); }); $('scherm').hidden = false; $('kaart').scrollTop = 0; }
@@ -188,7 +207,7 @@
   }
   function verlorenkaart() {
     stil(); Geluid.speel('verlies'); const top = Object.entries(raad).sort((a, b) => b[1] - a[1])[0];
-    const tip = spel.oorzaak === 'laag' ? 'De druk was te vaak te laag. Kijk naar de grafiek en zet vóór de drukke uren een pomp erbij.' : top && top[1] > 3 ? { g: 'Er bleven vooral takken in het water. Een sterkere zeef vooraan helpt.', f: 'Het water bleef vooral te groen. Maak je zandfilter sterker, of zet er een vlokkentank voor.', b: 'Er bleven te veel ziekteverwekkers over. Tik linksboven op de logmeter om te zien wat je nog mist.', k: 'Er bleven vreemde stofjes over. Maak je koolfilter sterker of zet er een tweede bij.', a: 'Er bleven afbraakproducten van de uv-lamp over. Zet het koolfilter achter de uv-lamp.', z: 'Er kwam te veel zout in je bekken. Doe de inlaat dicht zodra het chloride in het meer boven 150 komt.', p: 'Er bleef peroxide in het water. Zet een koolfilter achter de uv-lamp.', o: 'Er kwam olie in je bekken. Doe de inlaat dicht zodra het schip er is.' }[top[0]] : 'Zet de zuivering op snel als de drinkwaterkelder leeg raakt.';
+    const tip = spel.oorzaak === 'laag' ? 'De druk was te vaak te laag. Kijk naar de grafiek en zet vóór de drukke uren een pomp erbij.' : fouten.length && !(top && /[oz]/.test(top[0])) ? fouten[0].tekst : top && top[1] > 3 ? { g: 'Er bleven vooral takken in het water. Een sterkere zeef vooraan helpt.', f: 'Het water bleef vooral te groen. Maak je zandfilter sterker, of zet er een vlokkentank voor.', b: 'Er bleven te veel ziekteverwekkers over. Tik linksboven op de logmeter om te zien wat je nog mist.', k: 'Er bleven vreemde stofjes over. Maak je koolfilter sterker of zet er een tweede bij.', a: 'Er bleven afbraakproducten van de uv-lamp over. Zet het koolfilter achter de uv-lamp.', z: 'Er kwam te veel zout in je bekken. Doe de inlaat dicht zodra het chloride in het meer boven 150 komt.', p: 'Er bleef peroxide in het water. Zet een koolfilter achter de uv-lamp.', o: 'Er kwam olie in je bekken. Doe de inlaat dicht zodra het schip er is.' }[top[0]] : 'Zet de zuivering op snel als de drinkwaterkelder leeg raakt.';
     kaart(`<div class="klein">Dag ${spel.dag + 1}</div><h1>${spel.oorzaak === 'laag' ? 'Geen druk op de kraan' : 'De drinkwaterkelder is leeg'}</h1><p>${tip}</p>`, [['Probeer opnieuw', nogEens]]);
   }
   const nogEens = () => { spel.opnieuw(); schrijf(spel.bewaar()); raad = {}; wereld.wis(); dagkaart(); };
@@ -196,17 +215,27 @@
   function pauzeer() { if (spel.fase !== 'dag' || pauze) return; pauze = true; kaart('<h1>Pauze</h1><p>Het water staat even stil.</p>', [['Verder spelen', () => (pauze = false)], ['Dag opnieuw', () => { pauze = false; nogEens(); }, 'neven']]); }
   $('pauzeknop').innerHTML = I.pauze; $('pauzeknop').onclick = pauzeer; document.addEventListener('visibilitychange', () => { if (document.hidden) pauzeer(); });
   const geluidknop = () => ($('geluidknop').innerHTML = Geluid.aan ? I.aan : I.uit); geluidknop(); $('geluidknop').onclick = () => { Geluid.wakker(); Geluid.zet(!Geluid.aan); geluidknop(); Geluid.speel('tik'); };
-  $('start').onclick = () => { if (!kan()) return; Geluid.wakker(); if (!spel.gebouwen.some(Boolean)) return meld('Bouw eerst een zeef.'); raad = {}; spel.start(); };
+  $('start').onclick = () => { if (!kan()) return; Geluid.wakker(); if (!spel.gebouwen.some(Boolean)) return meld('Bouw eerst een zeef.');
+    const f = spel.volgorde(), ga = () => { raad = {}; spel.start(); }; if (!f.length) return ga();
+    kaart(`<div class="klein">Even controleren</div><h1>Klopt de volgorde?</h1><div class="fouten">${f.map(x => `<div>${I[x.type]}<span>${x.tekst}</span></div>`).join('')}</div>`, [['Zelf verbeteren', () => meld('Sleep de stap met het uitroepteken naar een betere plek.', false, 6000)], ['Toch starten', ga, 'neven']]);
+  };
   $('meerkraan').onclick = e => { const s = e.target.dataset.meer; if (s && kan()) { spel.meer = s; Geluid.speel('tik'); } };
   $('inlaat').onclick = e => { const s = e.target.dataset.stand; if (s && kan()) { spel.inlaat = s; Geluid.speel('tik'); } };
 
   /* ---------- Gebeurtenissen uit de spelregels ---------- */
   const eerste = {}, eenmaal = (k, f) => { if (!eerste[k]) { eerste[k] = true; f(); } };
+  /* `fouten` is hier nog de stand van vóór deze wijziging; balken() werkt hem daarna bij. */
+  function volgordeMelding(e) {
+    const nu = spel.volgorde(), x = nu.find(f => f.nr === e.nr) || nu[0];
+    if (x) meld(x.tekst, false, 7000); else if (fouten.length) meld('Goed zo! De volgorde klopt nu.', false, 4000);
+    else if (e.soort === 'gebouwd' && spel.fase === 'bouw' && spel.dag > 0) eenmaal('sleeptip', () => meld('Tip: je kunt een stap verslepen tot de dag begint.', false, 5500)); else stil();
+  }
   function verwerk(e) {
     wereld.gebeurtenis(e); const S = Geluid.speel, p = e.nr !== undefined && PLEKKEN[e.nr];
     switch (e.soort) {
-      case 'gebouwd': S('bouw'); if (spel.fase === 'bouw' && spel.dag === 0) meld('Mooi! Start de dag als je klaar bent.', false, 6000); else if (!spel.koolNaUv()) meld('Zet het koolfilter achter de uv-lamp. Kool vangt de afbraakproducten van de uv.', false, 6500); else if (!spel.peroxideVoorUv()) meld('Zet de peroxide vóór de uv-lamp, dan werken ze samen.', false, 6500); else stil(); break;
-      case 'verbeterd': S('beter'); break; case 'weg': S('weg'); break; case 'start': S('beter'); stil(); break;
+      case 'gebouwd': S('bouw'); if (spel.fase === 'bouw' && spel.dag === 0) meld('Mooi! Start de dag als je klaar bent.', false, 6000); else volgordeMelding(e); break;
+      case 'verplaatst': S('bouw'); volgordeMelding(e); break;
+      case 'verbeterd': S('beter'); break; case 'weg': S('weg'); volgordeMelding(e); break; case 'start': S('beter'); stil(); break;
       case 'spoelt': S('spoel'); break;
       case 'zuiver': if (e.uv && (e.log || e.n)) S('uv'); else if (e.n) S('zuiver'); if (e.troebel) eenmaal('troebel', () => meld('Het water is te troebel voor de uv-lamp. Zet er een zandfilter voor.', false, 5500)); break;
       case 'verstopt': eenmaal('stop' + e.soort, () => meld(e.soort === 'g' ? 'Takken verstoppen je zandfilter. Zet er een (sterkere) zeef voor.' : 'Fijn vuil verstopt je koolfilter. Zet er een zandfilter voor.', false, 5500)); break;
@@ -231,7 +260,7 @@
   function maat() {
     if (!wereld) return; const onder = $('onder').offsetHeight + 22, boven = $('boven').offsetHeight + 10;
     wereld.maat(innerWidth, innerHeight, boven, onder); document.body.style.setProperty('--boven', $('boven').offsetHeight + 'px');
-    PLEKKEN.forEach((p, i) => { const [x, y] = wereld.scherm(p.x + 0.95, 1.9, p.z - 0.8); meters[i].style.transform = `translate(${x}px,${y}px)`; });
+    PLEKKEN.forEach((p, i) => { const [x, y] = wereld.scherm(p.x + 0.95, 1.9, p.z - 0.8); meters[i].style.transform = tekens[i].style.transform = `translate(${x}px,${y}px)`; });
     for (const k in borden) { const [x, y] = wereld.scherm(...wereld.naambordjes[k]), b = borden[k].offsetWidth / 2; borden[k].style.transform = `translate(${Math.max(b + 6, Math.min(innerWidth - b - 6, x))}px,${y}px) translate(-50%,-50%)`; }
     oud.lek = null; if (open >= 0) paneel(open);
   }
