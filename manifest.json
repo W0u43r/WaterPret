@@ -1,0 +1,2 @@
+{"name":"WaterPret","short_name":"WaterPret","start_url":"./","display":"standalone","orientation":"landscape","background_color":"#bfe3f7","theme_color":"#bfe3f7","lang":"nl",
+"icons":[{"src":"icons/icoon-192.png","sizes":"192x192","type":"image/png"},{"src":"icons/icoon-512.png","sizes":"512x512","type":"image/png"}]}
