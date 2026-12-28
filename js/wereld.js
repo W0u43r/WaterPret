@@ -32,11 +32,11 @@
   }
   const VERF = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.78 });
   const klok = { value: 0 };
-  const WIND = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, envMapIntensity: 0.36 });
+  const WIND = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, envMapIntensity: 0.26 });
   WIND.onBeforeCompile = sh => { sh.uniforms.tijd = klok; sh.uniforms.waai = WIND.waai = { value: 1 };
     sh.vertexShader = 'uniform float tijd,waai;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
       float zw=max(0.,transformed.y); transformed.x+=(sin(tijd*1.7+position.x*.8+position.z*.6)+.4*sin(tijd*4.1+position.z*2.))*.028*zw*waai;`); };
-  const LAND = new T.MeshStandardMaterial({ color: kleur('#79b441'), roughness: 0.95, envMapIntensity: 0.36 });
+  const LAND = new T.MeshStandardMaterial({ color: kleur('#79b441'), roughness: 0.95, envMapIntensity: 0.26 });
   LAND.onBeforeCompile = sh => { sh.uniforms.tijd = klok;
     sh.vertexShader = 'varying vec3 vW;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vW=position;');
     sh.fragmentShader = `varying vec3 vW; uniform float tijd;
@@ -147,7 +147,7 @@
   /* ---------- Opzet ---------- */
   function maak(canvas) {
     const R = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
-    R.outputEncoding = T.sRGBEncoding; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 0.86;
+    R.outputEncoding = T.sRGBEncoding; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 0.82;
     R.shadowMap.enabled = true; R.shadowMap.type = T.PCFShadowMap;
     const scene = new T.Scene(), cam = new T.PerspectiveCamera(24, 1, 10, 140);
 
@@ -159,9 +159,9 @@
       s.add(new T.Mesh(g, new T.MeshBasicMaterial({ vertexColors: true, side: T.BackSide })));
       const lamp = new T.Mesh(bol(3), new T.MeshBasicMaterial({ color: new T.Color(8, 7.5, 6.5) })); lamp.position.set(-8, 13, 8); s.add(lamp);
       const pm = new T.PMREMGenerator(R); scene.environment = pm.fromScene(s, 0.03).texture; }
-    VERF.envMapIntensity = 0.36; GLANS.envMapIntensity = 1;
+    VERF.envMapIntensity = 0.27; GLANS.envMapIntensity = 1;
 
-    const zon = new T.DirectionalLight(0xffffff, 2.6), hemel = new T.HemisphereLight(0xcfe6ff, 0x8a8f5a, 0.5);
+    const zon = new T.DirectionalLight(0xffffff, 2.6), hemel = new T.HemisphereLight(0xcfe6ff, 0x7d8650, 0.38);
     zon.castShadow = true; zon.shadow.mapSize.set(2048, 2048); zon.shadow.radius = 2.2; zon.shadow.bias = -0.0006; zon.shadow.normalBias = 0.03;
     Object.assign(zon.shadow.camera, { left: -16, right: 16, top: 12, bottom: -12, near: 5, far: 50 });
     scene.add(zon, zon.target, hemel);
@@ -282,6 +282,21 @@
     G.bij(blok(15.6, 0.03, 0.55, 0.01), '#e3d6b4', 0.1, 0.02, 6.75);
     for (const [x, z] of [[-5.5, 6.35], [-1.9, 6.35], [1.9, 6.35], [5.7, 6.35], [8.1, -3.75], [10.7, -3.75], [13, 0.9 - 2.9]]) { G.bij(cil(0.03, 0.045, 1.05, 8), '#37424f', x, 0.52, z).bij(bol(0.05, 8), '#37424f', x, 1.24, z); lampen.push([x, 1.13, z]); }
 
+    /* dak van het laboratorium: zonnepanelen, luchtkokers en een deur met luifel */
+    for (let i = 0; i < 3; i++) M.bij(blok(0.5, 0.05, 0.62, 0.01), '#17395c', LX - 0.62 + i * 0.6, 1.98, LZ - 0.72, { r: [0.42, 0, 0] });
+    G.bij(blok(0.32, 0.26, 0.32, 0.03), '#e8edf3', LX + 0.78, 2, LZ + 0.75).bij(blok(2.24, 0.1, 0.05, 0.01), '#5ea42f', LX, 1.6, LZ + 1.17);
+    /* gras en luiken op de kelder */
+    for (let i = 0; i < 40; i++) W.bij(new T.ConeGeometry(0.03, 0.16, 3), i % 2 ? '#86bf4c' : '#5c9636', TX - 1.45 + rnd() * 2.9, KH + 0.52, TZ - 0.95 + rnd() * 1.25);
+    G.bij(blok(0.6, 0.07, 0.5, 0.02), '#8d9aa6', TX - 0.05, KH + 0.47, TZ - 0.4);
+    /* kerktoren achter de huizen */
+    G.bij(blok(0.72, 2.3, 0.62, 0.03), '#b5654a', 10.6, 1.15, -6.85).bij(blok(0.84, 0.12, 0.74, 0.03), '#f3ead9', 10.6, 2.32, -6.85).bij(new T.ConeGeometry(0.5, 0.85, 4), '#4d5560', 10.6, 2.8, -6.85, { r: [0, PI / 4, 0] }).bij(cil(0.17, 0.17, 0.05, 20), '#ffffff', 10.6, 1.95, -6.53, { r: [PI / 2, 0, 0] })
+      .bij(blok(0.025, 0.13, 0.03, 0.005), '#16202c', 10.6, 2, -6.5).bij(blok(0.09, 0.025, 0.03, 0.005), '#16202c', 10.64, 1.95, -6.5);
+    /* steiger in het meer */
+    for (let i = 0; i < 9; i++) G.bij(blok(0.15, 0.05, 0.55, 0.01), i % 2 ? '#b98a57' : '#a87a49', -8.55 - i * 0.17, -0.12, 3.55); for (const x of [-9, -9.9]) for (const z of [3.3, 3.8]) G.bij(cil(0.045, 0.045, 0.7, 7), '#7b5638', x, -0.2, z);
+    /* hagen en bankjes */
+    for (const [x, z, b] of [[10.6, -3.55, 1.1], [9.3, -0.95, 0.9], [13.05, 3.35, 0.4]]) W.bij(blok(b, 0.24, 0.2, 0.05), '#4f8f35', x, 0.12, z);
+    for (const x of [-3.7, 0.4, 4.1]) G.bij(blok(0.55, 0.05, 0.18, 0.02), '#a87a49', x, 0.2, 7.15).bij(blok(0.06, 0.2, 0.14, 0.01), '#37424f', x - 0.2, 0.1, 7.15).bij(blok(0.06, 0.2, 0.14, 0.01), '#37424f', x + 0.2, 0.1, 7.15);
+
     /* molen */
     const MX = -6.6, MZ = -6.35;
     G.bij(cil(0.42, 0.72, 1.7, 8), '#7a4a35', MX, 0.85, MZ).bij(cil(0.78, 0.8, 0.16, 8), '#f3ead9', MX, 0.6, MZ).bij(bol(0.46, 12), '#3b4046', MX, 1.75, MZ, { s: [1, 0.8, 1] });
@@ -366,6 +381,7 @@
     const stil = G.mesh(); scene.add(stil, M.mesh(GLANS), W.mesh(WIND));
     /* zachte schaduw onder alles wat op het gras staat */
     const zacht = (binnen, buiten) => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, binnen); g.addColorStop(0.45, binnen); g.addColorStop(1, buiten); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new T.CanvasTexture(c); };
+    { const m = new T.Mesh(new T.PlaneGeometry(37, 24), new T.MeshBasicMaterial({ map: zacht('rgba(11,52,80,.55)', 'rgba(11,52,80,0)'), transparent: true, depthWrite: false })); m.rotation.x = -PI / 2; m.position.set(0, -3.6, 1.2); m.renderOrder = -1; scene.add(m); }   // schaduw onder de hele wereld
     const vlekMat = new T.MeshBasicMaterial({ map: zacht('rgba(20,45,10,1)', 'rgba(20,45,10,0)'), transparent: true, opacity: 0.42, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
     const vlekG = new T.PlaneGeometry(2, 2); vlekG.rotateX(-PI / 2);
     PLEKKEN.forEach(p => vlekken.push([p.x, p.z, 2])); const vm = new T.InstancedMesh(vlekG, vlekMat, vlekken.length); vlekken.forEach(([x, z, r], i) => vm.setMatrixAt(i, new T.Matrix4().makeScale(r, 1, r).setPosition(x, 0.012, z))); scene.add(vm);
@@ -465,11 +481,15 @@
     const splinterG = new Bak().bij(new T.TetrahedronGeometry(0.1), '#ffc21f').geo();
     const stofG = new Bak().bij(cil(0.095, 0.095, 0.05, 6), '#f08a24', 0, 0, 0, { r: [PI / 2, 0, 0] }).bij(bol(0.045, 8), '#ffd9a0', 0.12, 0.04, 0).geo(), olieG = new Bak().bij(bol(0.15, 12), '#17151b', 0, 0, 0, { s: [1, 0.7, 1] }).geo();
     const vuilGeo = { g: [takG, bladG, plasticG], f: [algG], b: [bacG], k: [stofG], o: [olieG], a: [splinterG], p: [belG], z: [zoutG] }, VUILKLEUR = { g: '#a5713f', f: '#6fa52c', b: '#b04be0', k: '#f08a24', o: '#222222', p: '#c9fbff' };
+    const wang = new Bak(); for (const x of [-0.215, 0.215]) wang.bij(bol(0.05, 10), '#ff9db0', x, -0.09, 0.03, { s: [1.25, 0.8, 0.5] }); const wangG = wang.geo();
+    const mondG = [new Bak().bij(new T.TorusGeometry(0.062, 0.017, 6, 14, PI), '#16202c', 0, -0.17, 0.055).geo(), new Bak().bij(new T.TorusGeometry(0.075, 0.019, 6, 16, PI), '#16202c', 0, -0.105, 0.055, { r: [0, 0, PI] }).geo()];
+    const kringG = new T.RingGeometry(0.40, 0.47, 28); kringG.rotateX(-PI / 2); const kringMat = new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.4, depthWrite: false });
     const DM = 1.35, voorraad = [], druppels = new Map(), vliegers = [];
     function pakDruppel() {
       const v = voorraad.pop(); if (v) { v.g.visible = true; return v; }
       const g = new T.Group(), m = new T.MeshStandardMaterial({ transparent: true, opacity: 0.9, roughness: 0.12, envMapIntensity: 0.8 }), lijf = new T.Mesh(dg, m), ogen = new T.Mesh(oogG, GLANS), vuil = new T.Group(); lijf.castShadow = true;
-      ogen.position.set(0, 0.2, 0.3); ogen.rotation.x = -0.65; ogen.scale.setScalar(1.15); g.add(lijf, vuil, ogen); scene.add(g); return { g, m, ogen, vuil, over: '', k: new T.Color(), fase: 0 };
+      ogen.position.set(0, 0.2, 0.3); ogen.rotation.x = -0.65; ogen.scale.setScalar(1.15); const mond = new T.Mesh(mondG[0], VERF), wangen = new T.Mesh(wangG, VERF), kring = new T.Mesh(kringG, kringMat); for (const x of [mond, wangen]) { x.position.copy(ogen.position); x.rotation.copy(ogen.rotation); x.scale.copy(ogen.scale); } kring.position.y = -0.16;
+      g.add(lijf, vuil, ogen, mond, wangen, kring); scene.add(g); return { g, m, ogen, vuil, mond, wangen, kring, over: '', k: new T.Color(), fase: 0 };
     }
     const legWeg = v => { v.g.visible = false; v.vuil.clear(); v.over = ''; voorraad.push(v); };
     function vulVuil(v, w) {
@@ -504,7 +524,7 @@
       meer.material.uniforms.algen.value = weer.algen; meer.material.uniforms.ruw.value = weer.ruw;
       const avondDeel = klem(Math.max((dagdeel - 0.74) / 0.2, (0.3 - dagdeel) / 0.1), 0, 1); // donker vóór zes uur en na zonsondergang
       c1.copy(ochtend).lerp(middag, klem((dagdeel - 0.1) / 0.3, 0, 1)).lerp(avond, avondDeel); zon.color.copy(c1);
-      zon.intensity = 2.25 * (1 - 0.45 * avondDeel) * (1 - 0.6 * weer.storm); hemel.intensity = 0.45 - 0.12 * avondDeel; licht.value = (1 - 0.3 * avondDeel) * (1 - 0.3 * weer.storm);
+      zon.intensity = 2.5 * (1 - 0.45 * avondDeel) * (1 - 0.6 * weer.storm); hemel.intensity = 0.38 - 0.08 * avondDeel; licht.value = (1 - 0.3 * avondDeel) * (1 - 0.3 * weer.storm);
       zon.position.set(meng(-11, 11, dagdeel), 17 - 5 * avondDeel, 9); zonr.value.copy(zon.position).normalize(); raamMat.emissiveIntensity = Math.max(avondDeel * 1.6, weer.storm * 0.9); bolMat.emissiveIntensity = raamMat.emissiveIntensity * 1.4; gloedMat.opacity = Math.min(1, raamMat.emissiveIntensity * 0.75); avondNu = avondDeel;
       beweeg.forEach(f => f(t, weer)); wieken.rotation.z -= dt * (0.7 + weer.storm * 3.5);
       const open = !bezig || spel.inlaat !== 'dicht'; schuif.position.y += ((open ? 1.0 : 0.42) - schuif.position.y) * Math.min(1, dt * 6);
@@ -524,9 +544,12 @@
         v.g.visible = w.s > 0.9; const kop = PLEKKEN.some(k => Math.abs(k.s - w.s) < 1 && /^(zand|vlok|kool)/.test(vakken[k.nr].sleutel)); if (kop) v.g.position.y -= 0.55;
         vulVuil(v, w); waterKleur(w, c1); v.k.lerp(c1, Math.min(1, dt * 5)); v.m.color.copy(v.k); v.vuil.rotation.y = t * 0.8 + v.fase; v.vuil.children.forEach(m => { if (m.userData.b) m.rotation.set(Math.sin(t * 9 + m.position.x * 9) * 0.3, -v.vuil.rotation.y, 0); });
         const vies = w.g + w.f + w.b + w.k + w.o + w.a + w.p + w.z; v.ogen.scale.y += ((vies ? 0.62 : 1.1) - v.ogen.scale.y) * Math.min(1, dt * 8); if (Math.sin(t * 1.3 + v.fase * 3) > 0.985) v.ogen.scale.y = 0.12;
+        v.mond.geometry = mondG[vies ? 0 : 1]; v.wangen.visible = !vies; v.kring.visible = !kop; { const f = 1 + ((t * 0.9 + v.fase) % 1) * 0.35; v.kring.scale.set(f, 1, f); }
+        if (!vies && Math.random() < dt * 2.2) deeltje(p.x + (Math.random() - 0.5) * 0.9, 1.1 + Math.random() * 0.4, p.z + 0.3, '#ffffff', 0, 1.6, 0, 0.035, 0.5);
         // het water in de goot kleurt mee
         const c = wg.attributes.tint, van = Math.max(0, Math.floor((w.s - 0.75) / lengte * N)), tot = Math.min(N, Math.ceil((w.s + 0.75) / lengte * N)); for (let i = van; i <= tot; i++) for (const k of [0, 1]) { const j = i * 2 + k, f = Math.min(1, dt * 4); c.setXYZ(j, meng(c.getX(j), v.k.r, f), meng(c.getY(j), v.k.g, f), meng(c.getZ(j), v.k.b, f)); } c.needsUpdate = true; });
       druppels.forEach((v, id) => { if (!gezien.has(id)) { druppels.delete(id); legWeg(v); } });
+      vliegers.forEach(f => { f.v.kring.visible = false; });
 
       // druppels door de lucht: schoon naar de toren, vies terug naar het meer
       for (let i = vliegers.length - 1; i >= 0; i--) { const f = vliegers[i]; f.t += dt / f.duur; if (f.t >= 1) { f.goed ? plons(TX, 1.7, TZ, '#7fd4ff', 6, 0.7) : plons(f.naar[0], -0.3, f.naar[2], '#8fb8c4', 12, 1.2); legWeg(f.v); vliegers.splice(i, 1); continue; }
@@ -541,6 +564,7 @@
 
     function gebeurtenis(e) {
       const p = e.nr !== undefined && PLEKKEN[e.nr];
+      if (e.soort === 'klaar') for (let i = 0; i < 150; i++) deeltje(-6 + Math.random() * 18, 0.6 + Math.random(), -5 + Math.random() * 11, ['#005eaa', '#5ea42f', '#f39400', '#ffffff', '#a91e5a'][i % 5], (Math.random() - 0.5) * 2, 5 + Math.random() * 3.5, (Math.random() - 0.5) * 2, 0.08, 1.6 + Math.random() * 0.6);
       if (e.soort === 'zuiver') { const v = vakken[e.nr].model; if (v && v.flits && e.log) v.flits(); if (e.n || e.log) plons(p.x, 1, p.z, VUILKLEUR[e.n ? e.vuil : 'b'], 3 + Math.min(6, e.n) * 2, 0.7); }
       else if (e.soort === 'gerepareerd') plons(LEKPLEK[e.lek][0], 0.3, LEKPLEK[e.lek][1], '#f7a81b', 14, 1.4);
       else if (e.soort === 'gebouwd' || e.soort === 'verbeterd' || e.soort === 'weg') plons(p.x, 0.4, p.z, e.soort === 'verbeterd' ? '#f7a81b' : '#e8ddc4', 18, 1.7);

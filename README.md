@@ -23,6 +23,10 @@ Na een wijziging `?v=` in `index.html` ophogen, anders houdt de iPad de oude ver
 ## Testspeler
 `test/testspeler.js` speelt alle dagen door zonder beeld (console: `await import('./test/testspeler.js'); testspeler(true)`).
 
+## Uitleg in het spel
+- Nieuw spel: drie kaarten (`UITLEG` in spel.js). Later terug te vinden via "Hoe werkt het?" op de dagkaart en bij pauze.
+- Dagdoelen: `doelen()` in spel.js. Wijzigen de sterrenregels in `klaar()` (regels.js), pas dan ook die tekst aan.
+
 ## Wat klopt en wat is vereenvoudigd
 - Logverwijdering: elke soort stap telt één keer mee en je telt ze op; doel oplopend van 4 naar 8 log. Waarden gekozen binnen de bandbreedte voor bacteriën in WHO-tabel 7.7 (vlokken en bezinken 0,2-2; snelfiltratie 0,2-4,4; uv 4). Geen ontwerpcijfers.
 - Bekken: 0,5 log. De opdrachtgever geeft 0,5 tot 1 log op.
@@ -34,5 +38,5 @@ Na een wijziging `?v=` in `index.html` ophogen, anders houdt de iPad de oude ver
 - Ionenwisseling (SIX) en keramische membranen (CeraMac) zijn bewust weggelaten.
 - Bekken: mengt pieken uit en laat vuil bezinken. Filters raken vol en worden gespoeld. Uv werkt minder in troebel water.
 - Druk: verhouding tussen pompen en verbruik. Te laag is geen water uit de kraan, te hoog een gesprongen leiding.
-- Afnamepatroon: 24 uurfactoren (`UREN` in regels.js), nacht 33%, ochtend 2x, avond 1,5x het gemiddelde.
+- Afnamepatroon: 24 uurfactoren (`UREN` in regels.js), nacht 33%, ochtend 2x, avond 1,75x het gemiddelde.
 - Eén dag duurt anderhalve minuut, en ziekteverwekkers zie je normaal niet.

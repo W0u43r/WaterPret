@@ -123,3 +123,15 @@ button.pil{pointer-events:auto}
 .neven{color:var(--blauw)}
 @media (max-width:620px){#kaart .klein,#kaart h1{margin-left:-20px;padding-left:20px}#kaart h1{font-size:25px}}
 @media (max-height:500px){#kaart .klein,#kaart h1{margin-left:-24px;padding-left:24px}#kaart h1{font-size:22px}}
+
+#kaart .doelen{border-left:6px solid var(--groen);background:#f1f1dd;border-radius:0 8px 8px 0;padding:12px 16px;margin-bottom:18px}
+.doelen h2{font-size:17px;color:var(--groen);margin-bottom:6px}.doelen ul{list-style:none;padding:0;display:grid;gap:5px;font-size:17px;line-height:1.35}
+.doelen li{padding-left:24px;position:relative}.doelen li::before{content:"";position:absolute;left:2px;top:.3em;width:12px;height:12px;border:2.5px solid var(--groen);border-radius:3px}
+#kaart .doelen p{font-size:15px;color:var(--zacht);margin:8px 0 0}
+#kaart .uitleg{display:grid;gap:10px;margin-bottom:20px;font-size:17.5px;line-height:1.35}
+.uitleg div{display:grid;grid-template-columns:64px 1fr;gap:14px;align-items:center;background:#f4efe4;border-radius:8px;padding:10px 14px 10px 10px}.uitleg svg{width:60px;height:56px;justify-self:center}.uitleg .hart{width:42px;height:42px;color:#e5484d}.uitleg .munt{width:40px;height:40px;border-width:5px;justify-self:center}
+#kaart .groot{font-size:22px;line-height:1.35}
+.peil{opacity:0;padding:6px 8px}.peil span{display:block;height:9px;margin-top:5px;border-radius:3px;background:var(--lijn);overflow:hidden}.peil i{display:block;height:100%;background:#1c8fd6;transition:width .3s}
+.peil.laag{color:var(--rood)}.peil.laag i{background:var(--rood)}
+#hemel::before{content:"";position:absolute;inset:0 0 62%;background:radial-gradient(1.5px 1.5px at 12% 30%,#fff,#fff0),radial-gradient(1.5px 1.5px at 27% 62%,#fff,#fff0),radial-gradient(2px 2px at 41% 22%,#fff,#fff0),radial-gradient(1.5px 1.5px at 58% 48%,#fff,#fff0),radial-gradient(2px 2px at 71% 26%,#fff,#fff0),radial-gradient(1.5px 1.5px at 86% 55%,#fff,#fff0),radial-gradient(1.5px 1.5px at 94% 18%,#fff,#fff0)}
+@media (max-height:800px){#kaart .plaatjes{padding-top:6px;padding-bottom:6px;margin-bottom:12px}#kaart .plaatjes svg{height:46px}#kaart p{font-size:16px;line-height:1.35;margin-bottom:12px}#kaart .doelen{padding:9px 14px;margin-bottom:12px}#kaart .doelen ul{font-size:15.5px;gap:3px}#kaart .doelen p{font-size:14px;margin:5px 0 0}}

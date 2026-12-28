@@ -69,9 +69,9 @@
   ];
 
   /* Hoeveel water de stad vraagt, per uur van 0 tot 24, als factor van het gemiddelde (samen precies 24).
-     Nacht minimaal 33%, ochtendpiek 2 keer en avondpiek 1,5 keer het gemiddelde. */
-  const UREN = [0.45, 0.36, 0.33, 0.33, 0.36, 0.6, 1.25, 2, 1.75, 1.35, 1.15, 1.05,
-    1.12, 1.05, 0.95, 0.95, 1.05, 1.3, 1.5, 1.4, 1.2, 1.05, 0.85, 0.6];
+     Nacht minimaal 33%, ochtendpiek 2 keer en avondpiek 1,75 keer het gemiddelde. */
+  const UREN = [0.45, 0.36, 0.33, 0.33, 0.36, 0.6, 1.25, 2, 1.65, 1.2, 1, 0.9,
+    0.95, 0.87, 0.8, 0.8, 1.15, 1.5, 1.75, 1.7, 1.45, 1.15, 0.85, 0.6];
   const patroon = p => { // vloeiend van uur naar uur; pieken en gemiddelde blijven gelijk
     const u = (Math.max(0, Math.min(1, p)) * 24 + 23.5) % 24, a = Math.floor(u), t = (1 - Math.cos((u - a) * Math.PI)) / 2;
     return UREN[a] * (1 - t) + UREN[(a + 1) % 24] * t;

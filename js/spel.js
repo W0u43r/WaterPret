@@ -26,6 +26,7 @@
     zout: svg('60 56', '<path d="M4 36q7-6 13 0t13 0 13 0 13 0v16H4z" fill="#8fc3c8"/><g fill="#fff" stroke="#8d9aa6" stroke-width="2"><path d="M20 10h12v12H20zM35 17h10v10H35zM12 24h9v9h-9z"/></g>'),
     kool: svg('60 56', '<rect x="12" y="6" width="36" height="45" rx="13" fill="#dfe4ea"/><rect x="12" y="15" width="36" height="5" fill="#5ea42f"/><path d="M17 25h26v14a7 7 0 0 1-7 7H24a7 7 0 0 1-7-7z" fill="#23272d"/><g fill="#5a636e"><circle cx="23" cy="30" r="2"/><circle cx="31" cy="34" r="2"/><circle cx="38" cy="29" r="2"/><circle cx="26" cy="40" r="2"/><circle cx="36" cy="40" r="2"/></g><path d="M30 1v5M30 51v4" stroke="#8d9aa6" stroke-width="4" stroke-linecap="round"/>'),
     pomp: svg('60 56', '<rect x="6" y="44" width="48" height="7" rx="3" fill="#3a4654"/><circle cx="24" cy="29" r="16" fill="#2f7de0"/><circle cx="24" cy="29" r="9" fill="#fff"/><path d="M24 22v14M17 29h14" stroke="#f0b400" stroke-width="4" stroke-linecap="round"/><path d="M38 20h16v11H40z" fill="#005eaa"/>'),
+    kelder: svg('60 56', '<rect x="4" y="12" width="52" height="39" rx="4" fill="#e9e4d8"/><rect x="10" y="19" width="40" height="27" rx="2" fill="#dff1fb"/><path d="M10 27q5-4 10 0t10 0 10 0 10 0v19H10z" fill="#2aa9ec"/><rect x="2" y="6" width="56" height="9" rx="4" fill="#5ea42f"/>'),
     huis: svg('60 56', '<path d="M8 26 30 6l22 20v25H8z" fill="#e9d9b6"/><path d="M4 28 30 4l26 24" fill="none" stroke="#c4472f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 28h14a5 5 0 0 1 5 5v3h-7v-2H20z" fill="#8d9aa6"/><path d="M35.500 38v9" stroke="#3fb9ee" stroke-width="5" stroke-linecap="round"/>'),
     bekken: svg('60 56', '<path d="M3 20h54l-7 28H10z" fill="#7db648"/><path d="M10 24h40l-5 19H15z" fill="#3fa8dc"/><path d="M17 31q4-3 8 0t8 0 8 0" stroke="#fff" stroke-width="2.500" fill="none" stroke-linecap="round"/><path d="M24 8h12v14H24z" fill="#dc2f2f"/><path d="M20 6h20" stroke="#5b6472" stroke-width="4" stroke-linecap="round"/>'),
     olie: svg('60 56', '<path d="M6 30h42l-6 14H13z" fill="#7b1f24"/><rect x="31" y="16" width="11" height="14" rx="2" fill="#dfe4ea"/><circle cx="17" cy="26" r="5" fill="#9aa8b5"/><path d="M4 47q13-7 26 0t26-2v8H4z" fill="#1c1a20"/>'),
@@ -58,6 +59,7 @@
   /* ---------- Naambordjes: de hele keten van meer tot kraan ---------- */
   const BORD = { meer: 'Meer', bekken: 'Bekken', lab: 'Laboratorium', kelder: 'Drinkwaterkelder', pompen: 'Pompen', transport: 'Transportleiding', distributie: 'Distributieleiding', woning: 'Woning met kraan' }, borden = {};
   Object.keys(BORD).forEach(k => { const b = borden[k] = document.createElement('div'); b.className = 'bord'; b.textContent = BORD[k]; labels.append(b); });
+  const peil = document.createElement('div'); peil.className = 'bord peil'; peil.innerHTML = 'Drinkwaterkelder<span><i></i></span>'; labels.append(peil);
   const lekknop = document.createElement('button'); lekknop.className = 'lek'; lekknop.textContent = 'Repareer!'; lekknop.hidden = true; lekknop.onclick = () => spel.repareer(); labels.append(lekknop);
 
   /* ---------- Logverwijdering ---------- */
@@ -110,6 +112,7 @@
     als('winkel', spel.dag, () => { winkel(); maat(); });
     als('meer', spel.meer, v => document.querySelectorAll('#meerkraan button').forEach(b => { b.classList.toggle('aan', b.dataset.meer === v); b.setAttribute('aria-pressed', b.dataset.meer === v); }));
     als('borden', [spel.fase === 'bouw', spel.dag].join(), () => { for (const k in borden) borden[k].style.opacity = spel.fase === 'bouw' && (k !== 'bekken' || spel.heeftBekken) ? 1 : 0; });
+    als('peil', [Math.round(spel.toren / Regels.TOREN * 40), spel.fase === 'dag'].join(), () => { const v = spel.toren / Regels.TOREN; peil.style.opacity = spel.fase === 'dag' ? 1 : 0; peil.querySelector('i').style.width = v * 100 + '%'; peil.classList.toggle('laag', v < 0.3); });
     als('lek', spel.lek, n => { lekknop.hidden = n < 0; if (n >= 0) { const [x, z] = wereld.LEKPLEK[n], [a, b] = wereld.scherm(x, 0.2, z); lekknop.style.transform = `translate(${Math.min(innerWidth - 80, a)}px,${b}px)`; } });
     als('avond', wereld.avond.toFixed(2), v => ($('hemel').style.opacity = v)); logpil(); net(); zoutpil(); volgordetekens();
     als('geld', spel.geld, g => { $('geld').textContent = g; document.querySelectorAll('.koop').forEach(k => k.classList.toggle('duur', TYPES[k.dataset.type].prijs > g)); if (open >= 0) paneel(open); });
@@ -190,11 +193,31 @@
 
   /* ---------- Schermen ---------- */
   function kaart(html, knoppen) { dicht(); kies(null); $('kaart').innerHTML = html + '<div class="rij"></div>'; knoppen.forEach(([t, f, c]) => { const b = document.createElement('button'); b.className = c || 'hoofd'; b.textContent = t; b.onclick = () => { Geluid.wakker(); Geluid.speel('tik'); $('scherm').hidden = true; f(); }; $('kaart').lastChild.append(b); }); $('scherm').hidden = false; $('kaart').scrollTop = 0; }
+  /* Wat moet er vandaag lukken? De regels voor drie sterren staan in klaar() in regels.js. */
+  function doelen(d) {
+    const l = ['Houd de drinkwaterkelder gevuld tot de dag om is.'];
+    if (d.b) l.push(`Haal <b>${d.b} log</b>: van ${GROOT[d.b]} ziekteverwekkers mag er 1 overblijven.`);
+    if (d.druk) l.push('Houd de druk bij de klant tussen <b>2 en 3 bar</b>.');
+    if (d.olie) l.push('Houd de olie uit je bekken.'); if (d.zout) l.push('Houd het chloride in je bekken onder <b>150</b>.');
+    return `<div class="doelen"><h2>Doel van vandaag</h2><ul>${l.map(x => `<li>${x}</li>`).join('')}</ul><p>Drie sterren? Verlies geen hartje en laat hoogstens 3 druppels afkeuren.${d.druk ? ' Houd de druk het grootste deel van de dag goed.' : ''}</p></div>`;
+  }
+  /* Uitleg in drie stappen: bij een nieuw spel, en later via de dagkaart of de pauze. */
+  const rij = (beeld, tekst) => `<div>${beeld}<span>${tekst}</span></div>`;
+  const UITLEG = [
+    ['Jouw doel', () => `<div class="plaatjes">${[vies.zand, schoon, I.huis].join(I.pijl.replace('<svg', '<svg class="pijl"'))}</div>
+      <p class="groot">Maak van water uit het meer <b>schoon drinkwater</b> voor de stad.</p><p>Jij bent de baas van de waterfabriek. Elf dagen lang komt er steeds iets nieuws bij.</p>`],
+    ['Zo werkt het', () => `<div class="uitleg">${rij(vies.zeef, '<b>Vuile druppels</b> stromen uit het meer door de goot.')}${rij(I.zeef, '<b>Sleep zuiveringsstappen</b> naar een plek langs het water. Elke stap haalt ander vuil weg.')}${rij(schoon, '<b>Het laboratorium keurt</b> elke druppel. Alleen schoon water gaat naar de drinkwaterkelder.')}</div>`],
+    ['Zo win je', () => `<div class="uitleg">${rij(I.kelder, '<b>Houd de drinkwaterkelder gevuld</b> tot de dag om is. De stad drinkt er de hele dag uit.')}${rij(svg('24 24', I.hart).replace('<svg', '<svg class="hart"'), '<b>Je hebt 3 hartjes.</b> Raakt de kelder leeg, dan verlies je er een.')}${rij('<i class="munt"></i>', '<b>Schoon water levert munten op.</b> Daarmee maak je je zuivering sterker.')}</div>`]
+  ];
+  function uitleg(klaar, n = 0) {
+    const [kop, inhoud] = UITLEG[n], laatst = n === UITLEG.length - 1;
+    kaart(`<div class="klein">Stap ${n + 1} van ${UITLEG.length}</div><h1>${kop}</h1>${inhoud()}`, [[laatst ? 'Ik snap het' : 'Verder', () => laatst ? klaar() : uitleg(klaar, n + 1)], ...(laatst ? [] : [['Overslaan', klaar, 'neven']])]);
+  }
   function dagkaart() {
     const d = spel.info, n = d.nieuw; stil();
     kaart(`<div class="klein">${spel.dag ? 'Dag ' + (spel.dag + 1) : 'Welkom bij WaterPret'}</div><h1>${d.titel}</h1>
       <div class="plaatjes">${(n ? [vies[n], I[n], schoon] : d.leer === 'pomp' ? [I.pomp, I.huis] : d.leer === 'zout' ? [I.zout, I.bekken, schoon] : d.leer === 'bekken' ? [I.olie, I.bekken, schoon] : [vies.zeef, vies.vlok, schoon]).join(I.pijl.replace('<svg', '<svg class="pijl"'))}</div>
-      <p>${d.uitleg}</p>${d.b > 4 ? `<p><b>Vandaag nodig: ${d.b} log.</b> Van ${GROOT[d.b]} ziekteverwekkers mag er 1 overblijven.</p>` : ''}${spel.dag ? '' : '<p>Zorg dat de drinkwaterkelder niet leegraakt.</p>'}`, [['Aan de slag', () => { if (n) meld(`Sleep ${n === 'zand' || n === 'kool' ? 'het' : 'de'} ${TYPES[n].naam.toLowerCase()} naar een plek langs het water.`, false, 7000); else if (d.leer === 'pomp') meld('Start met 1 pomp. Volg de blauwe lijn met je pompen.', false, 7000); else meld('Maak je zuivering sterker en start de dag.', false, 4500); }]]);
+      <p>${d.uitleg}</p>${doelen(d)}`, [['Aan de slag', () => { if (n) meld(`Sleep ${n === 'zand' || n === 'kool' ? 'het' : 'de'} ${TYPES[n].naam.toLowerCase()} naar een plek langs het water.`, false, 7000); else if (d.leer === 'pomp') meld('Start met 1 pomp. Volg de blauwe lijn met je pompen.', false, 7000); else meld('Maak je zuivering sterker en start de dag.', false, 4500); }], ['Hoe werkt het?', () => uitleg(dagkaart), 'neven']]);
   }
   function klaarkaart() {
     const laatst = spel.laatsteDag(); stil(); if (!laatst) schrijf(Object.assign(spel.bewaar(), { dag: spel.dag + 1 })); Geluid.speel('win');
@@ -211,8 +234,9 @@
     kaart(`<div class="klein">Dag ${spel.dag + 1}</div><h1>${spel.oorzaak === 'laag' ? 'Geen druk op de kraan' : 'De drinkwaterkelder is leeg'}</h1><p>${tip}</p>`, [['Probeer opnieuw', nogEens]]);
   }
   const nogEens = () => { spel.opnieuw(); schrijf(spel.bewaar()); raad = {}; wereld.wis(); dagkaart(); };
-  function nieuw() { spel = new Spel(); if (window.WP) WP.spel = spel; raad = {}; wereld.wis(); schrijf(null); $('winkel').innerHTML = ''; winkel(); dagkaart(); }
-  function pauzeer() { if (spel.fase !== 'dag' || pauze) return; pauze = true; kaart('<h1>Pauze</h1><p>Het water staat even stil.</p>', [['Verder spelen', () => (pauze = false)], ['Dag opnieuw', () => { pauze = false; nogEens(); }, 'neven']]); }
+  function nieuw() { spel = new Spel(); if (window.WP) WP.spel = spel; raad = {}; wereld.wis(); schrijf(null); $('winkel').innerHTML = ''; winkel(); uitleg(dagkaart); }
+  const pauzekaart = () => kaart(`<h1>Pauze</h1><p>Het water staat even stil.</p>${doelen(spel.info)}`, [['Verder spelen', () => (pauze = false)], ['Dag opnieuw', () => { pauze = false; nogEens(); }, 'neven'], ['Hoe werkt het?', () => uitleg(pauzekaart), 'neven']]);
+  function pauzeer() { if (spel.fase !== 'dag' || pauze) return; pauze = true; pauzekaart(); }
   $('pauzeknop').innerHTML = I.pauze; $('pauzeknop').onclick = pauzeer; document.addEventListener('visibilitychange', () => { if (document.hidden) pauzeer(); });
   const geluidknop = () => ($('geluidknop').innerHTML = Geluid.aan ? I.aan : I.uit); geluidknop(); $('geluidknop').onclick = () => { Geluid.wakker(); Geluid.zet(!Geluid.aan); geluidknop(); Geluid.speel('tik'); };
   $('start').onclick = () => { if (!kan()) return; Geluid.wakker(); if (!spel.gebouwen.some(Boolean)) return meld('Bouw eerst een zeef.');
@@ -262,7 +286,7 @@
     wereld.maat(innerWidth, innerHeight, boven, onder); document.body.style.setProperty('--boven', $('boven').offsetHeight + 'px');
     PLEKKEN.forEach((p, i) => { const [x, y] = wereld.scherm(p.x + 0.95, 1.9, p.z - 0.8); meters[i].style.transform = tekens[i].style.transform = `translate(${x}px,${y}px)`; });
     for (const k in borden) { const [x, y] = wereld.scherm(...wereld.naambordjes[k]), b = borden[k].offsetWidth / 2; borden[k].style.transform = `translate(${Math.max(b + 6, Math.min(innerWidth - b - 6, x))}px,${y}px) translate(-50%,-50%)`; }
-    oud.lek = null; if (open >= 0) paneel(open);
+    peil.style.transform = borden.kelder.style.transform; oud.lek = null; if (open >= 0) paneel(open);
   }
   let vorige = 0;
   function tel(nu) {
@@ -271,6 +295,6 @@
       if (wacht > 0 && (wacht -= dt) <= 0) spel.fase === 'klaar' ? klaarkaart() : verlorenkaart(); }
     balken(); wereld.stap(pauze ? 0 : dt, spel); requestAnimationFrame(tel);
   }
-  spel = new Spel(lees()); wereld = Wereld.maak($('wereld')); window.WP = { spel, wereld, snel: 1 };
-  addEventListener('resize', maat); maat(); balken(); dagkaart(); requestAnimationFrame(tel);
+  const stand = lees(); spel = new Spel(stand); wereld = Wereld.maak($('wereld')); window.WP = { spel, wereld, snel: 1 };
+  addEventListener('resize', maat); maat(); balken(); stand ? dagkaart() : uitleg(dagkaart); requestAnimationFrame(tel);
 })();
