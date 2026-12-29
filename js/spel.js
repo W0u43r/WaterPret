@@ -131,6 +131,13 @@
   /* ---------- Bouwen: slepen, of eerst tikken en dan een plek tikken ---------- */
   let verhuis = -1; // stap die met tikken verplaatst wordt
   const hoogte = e => e.clientY - (e.pointerType === 'touch' ? 28 : 0); // boven de vinger, zodat je ziet waar je bent
+  /* Het nieuwe element hangt zichtbaar aan je vinger; bij een vrije plek klikt het daarop vast. */
+  const hand = document.createElement('div'); hand.id = 'hand'; hand.hidden = true; document.body.append(hand);
+  function draag(type, e, nr) {
+    if (hand.dataset.type !== type) { hand.dataset.type = type; hand.innerHTML = I[type]; }
+    const vrij = nr >= 0 && !spel.gebouwen[nr], [x, y] = vrij ? wereld.scherm(PLEKKEN[nr].x, 0.6, PLEKKEN[nr].z) : [e.clientX, hoogte(e)];
+    hand.classList.toggle('raak', vrij); hand.classList.toggle('mis', nr >= 0 && !vrij); hand.style.transform = `translate(${x}px,${y}px)`; hand.hidden = false;
+  }
   const kies = t => { gekozen = t; verhuis = -1; wereld.wijs(t ? { nr: -1 } : null); };
   function zetNeer(type, nr) {
     if (nr < 0) return false;
@@ -148,10 +155,11 @@
   addEventListener('pointermove', e => {
     if (!sleep || e.pointerId !== sleep.id) return; if (Math.hypot(e.clientX - sleep.x, e.clientY - sleep.y) > 14) sleep.los = true;
     if (!sleep.los) return; const nr = wereld.plekBij(e.clientX, hoogte(e));
+    if (sleep.type) draag(sleep.type, e, nr);
     wereld.wijs(sleep.van >= 0 ? { nr, van: sleep.van, punt: wereld.grondBij(e.clientX, hoogte(e)) } : { nr });
   });
   const los = e => {
-    if (!sleep || e.pointerId !== sleep.id) return; const s = sleep; sleep = null;
+    if (!sleep || e.pointerId !== sleep.id) return; const s = sleep; sleep = null; hand.hidden = true;
     if (s.van >= 0) { // een stap die er al staat
       if (s.los) { if (e.type === 'pointerup' && kan()) spel.verplaats(s.van, wereld.plekBij(e.clientX, hoogte(e))); kies(null); }
       else if (e.type === 'pointerup' && s.was !== s.van) { Geluid.speel('tik'); paneel(s.van); }
