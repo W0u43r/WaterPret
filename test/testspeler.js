@@ -19,3 +19,23 @@ window.testspeler = function (kundig, laatOlie, koolPlek = 7, perPlek = 3) {
   }
   return uit;
 };
+
+/* Speelt het vrije spel. Uitkomst per dag: soort, sterren, bewoners, munten. */
+window.stadspeler = function (kundig, dagen = 20) {
+  const S = new Regels.Spel(Regels.nieuweStad()), uit = [], { PLANNEN } = Regels; let mis = 0;
+  const koop = () => { for (let k = 0; k < 6; k++) {
+    if (S.fase === 'bouw') { const id = Object.keys(PLANNEN).filter(i => !S.planKlaar(i)).sort((a, b) => PLANNEN[a].tot[S.vrij[a] - 1] - PLANNEN[b].tot[S.vrij[b] - 1])[0];
+      if (id && PLANNEN[id].tot[S.vrij[id] - 1] < S.vrij.bewoners + (kundig ? 300 : 0)) { if (!S.koopPlan(id)) return; continue; } }
+    const nood = S.logs().som < S.info.b; const g = S.gebouwen.filter(g => g && g.niveau < (Regels.TYPES[g.type].max || 3) && (!nood || Regels.TYPES[g.type].log[g.niveau])).sort((a, b) => S.verbeterPrijs(a.type, a.niveau) - S.verbeterPrijs(b.type, b.niveau))[0];
+    if (!g || !S.verbeter(g.nr)) return; } };
+  while (uit.length < dagen && mis < 25) {
+    koop(); S.start(); let t = 0;
+    while (S.fase === 'dag') { S.stap(1 / 30); S.gebeurd.length = 0; t += 1 / 30; if (t < (kundig ? 1 : 3.5)) continue; t = 0;
+      S.inlaat = S.toren < S.torenMax * (kundig ? 0.8 : 0.45) ? 'snel' : 'rustig'; for (let n = 0; n < 9; n++) if (S.vulling(n) > (kundig ? 0.7 : 0.9)) S.spoel(n);
+      const deel = (S.tijd + (kundig ? 1 : 0)) / S.info.duur, sp = S.info.spits; if (kundig || Math.random() < 0.6) S.zetPompen(Math.round(Regels.patroon(deel) * (S.spits ? sp.keer : 1) / S.pompKracht));
+      if (S.lek >= 0) S.repareer(); S.repareerPomp(); S.meer = S.olie || (kundig && S.gewaarschuwd && S.info.olie && S.tijd < S.info.olie.tot * S.info.duur) || S.chlorideMeer > (kundig ? 130 : 200) ? 'dicht' : 'open'; }
+    const v = S.vrij; uit.push(`${v.nr}${S.info.soort.slice(0, 4)}:${S.fase === 'klaar' ? S.behaald + '*' : 'X' + S.oorzaak} f${S.fout} b${v.bewoners} e${S.geld} ${v.kelder}${v.pomp}${v.inlaat}`);
+    if (S.fase === 'klaar') S.volgendeDag(); else { mis++; S.opnieuw(); }
+  }
+  return uit;
+};

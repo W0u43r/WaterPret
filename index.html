@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icoon-192.png">
 <link rel="apple-touch-icon" href="icons/icoon-180.png">
-<link rel="stylesheet" href="css/stijl.css?v=26">
+<link rel="stylesheet" href="css/stijl.css?v=29">
 </head>
 <body>
 <div id="hemel"></div>
@@ -26,11 +26,13 @@
   <div class="links">
     <div class="pil" id="dagpil"><b id="dagnaam"></b><span class="balk"><i id="dagbalk"></i></span></div>
     <button class="pil" id="logpil" hidden></button>
+    <div class="pil" id="bewonerspil" aria-label="Bewoners" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3 2 11h3v9h5v-6h4v6h5v-9h3z"/></svg><b id="bewoners"></b><small>bewoners</small></div>
     <div class="pil" id="zoutpil" hidden>Chloride: meer <b id="clmeer"></b> bekken <b id="clbekken"></b><small>max 150 mg/l</small></div>
   </div>
   <div class="rechts">
     <div class="pil" id="hartjes" role="img"></div>
     <div class="pil" id="geldpil"><span class="munt"></span><b id="geld">0</b></div>
+    <button class="pil rond" id="kaartknop" aria-label="Hele kaart" hidden></button>
     <button class="pil rond" id="geluidknop" aria-label="Geluid aan of uit"></button>
     <button class="pil rond" id="pauzeknop" aria-label="Pauze"></button>
   </div>
@@ -51,6 +53,7 @@
     <div class="schakel" id="inlaat" role="group" aria-label="Zuivering">
       <span>Zuiveren</span><button data-stand="dicht">Stop</button><button data-stand="rustig">Rustig</button><button data-stand="snel">Snel</button>
     </div>
+    <button id="plannen" class="hoofd tweede" hidden>Plannen</button>
     <button id="start" class="hoofd">Start de dag</button>
   </div>
 </footer>
@@ -59,9 +62,9 @@
 <div id="scherm" hidden><div id="kaart"></div></div>
 
 <script src="lib/three.min.js"></script>
-<script src="js/regels.js?v=26"></script>
-<script src="js/wereld.js?v=26"></script>
-<script src="js/geluid.js?v=26"></script>
-<script src="js/spel.js?v=26"></script>
+<script src="js/regels.js?v=29"></script>
+<script src="js/wereld.js?v=29"></script>
+<script src="js/geluid.js?v=29"></script>
+<script src="js/spel.js?v=29"></script>
 </body>
 </html>

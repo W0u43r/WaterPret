@@ -26,6 +26,13 @@ Na een wijziging `?v=` in `index.html` ophogen, anders houdt de iPad de oude ver
 ## Bovenrand op de iPad
 iPadOS 26 legt bij apps op het beginscherm een waas over de bovenrand. Daarom: statusbalkstijl `default` en een dekkende rand (`#rand`, alleen met `html.app`). De iPad leest de statusbalkstijl alleen bij het toevoegen: na een wijziging het icoon verwijderen en opnieuw toevoegen.
 
+## Vrij spel: groeiende stad
+- Te openen onderaan de dagkaart. Eigen opslag (`waterpret.stad`), los van de elf dagen (`waterpret.spel3`); `waterpret.stand` onthoudt waar je was.
+- Regels in regels.js: `stadsDag()` maakt elke dag, `PLANNEN` zijn de uitbreidingen (kelder, pompen, inlaat), `BIJZONDER` de gebouwen die vanzelf verschijnen, `GROEI` de nieuwe bewoners per aantal sterren. Bij een verloren dag vertrekken 100 bewoners.
+- Schuiven, zoomen en overzicht: `kijk` in wereld.js. De elf dagen gebruiken dat niet en blijven op één scherm.
+- Meters en reparatieknoppen die buiten beeld vallen, blijven aan de schermrand staan.
+- Balans nameten: `stadspeler(1, 30)` en `stadspeler(0, 24)` uit test/testspeler.js.
+
 ## Uitleg in het spel
 - Nieuw spel: drie kaarten (`UITLEG` in spel.js). Later terug te vinden via "Hoe werkt het?" op de dagkaart en bij pauze.
 - Dagdoelen: `doelen()` in spel.js. Wijzigen de sterrenregels in `klaar()` (regels.js), pas dan ook die tekst aan.
