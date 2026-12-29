@@ -187,7 +187,7 @@
       ${spel.fase === 'bouw' ? '<button data-doe="verplaats">Verplaatsen<span>gratis</span></button>' : ''}
       <button data-doe="weg">Weghalen<span><i class="munt"></i>+${spel.terug(nr)}</span></button></div>`;
     p.hidden = false; const [x, y] = wereld.scherm(PLEKKEN[nr].x, 0.8, PLEKKEN[nr].z), b = p.offsetWidth, h = p.offsetHeight, rechts = x + 70 + b < innerWidth - 10;
-    p.style.left = Math.max(10, rechts ? x + 70 : x - 70 - b) + 'px'; p.style.top = Math.max(64, Math.min(innerHeight - h - 14, y - h / 2)) + 'px'; wereld.wijs({ nr });
+    p.style.left = Math.max(10, rechts ? x + 70 : x - 70 - b) + 'px'; p.style.top = Math.max($('boven').getBoundingClientRect().top + 52, Math.min(innerHeight - h - 14, y - h / 2)) + 'px'; wereld.wijs({ nr });
   }
   $('paneel').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const nr = open; if (b.dataset.doe === 'verplaats') { dicht(); verhuis = nr; wereld.wijs({ nr: -1, van: nr }); meld('Tik op de nieuwe plek.', false, 5000); } else if (b.dataset.doe === 'beter') { spel.verbeter(nr); paneel(nr); } else { if (b.dataset.doe === 'spoel') spel.spoel(nr); else spel.weg(nr); dicht(); } });
 
@@ -282,7 +282,7 @@
 
   /* ---------- Klok ---------- */
   function maat() {
-    if (!wereld) return; const onder = $('onder').offsetHeight + 22, boven = $('boven').offsetHeight + 10;
+    if (!wereld) return; const onder = $('onder').offsetHeight + 22, boven = $('boven').getBoundingClientRect().bottom - 2;
     wereld.maat(innerWidth, innerHeight, boven, onder); document.body.style.setProperty('--boven', $('boven').offsetHeight + 'px');
     PLEKKEN.forEach((p, i) => { const [x, y] = wereld.scherm(p.x + 0.95, 1.9, p.z - 0.8); meters[i].style.transform = tekens[i].style.transform = `translate(${x}px,${y}px)`; });
     for (const k in borden) { const [x, y] = wereld.scherm(...wereld.naambordjes[k]), b = borden[k].offsetWidth / 2; borden[k].style.transform = `translate(${Math.max(b + 6, Math.min(innerWidth - b - 6, x))}px,${y}px) translate(-50%,-50%)`; }

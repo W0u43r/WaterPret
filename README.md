@@ -23,6 +23,9 @@ Na een wijziging `?v=` in `index.html` ophogen, anders houdt de iPad de oude ver
 ## Testspeler
 `test/testspeler.js` speelt alle dagen door zonder beeld (console: `await import('./test/testspeler.js'); testspeler(true)`).
 
+## Bovenrand op de iPad
+iPadOS 26 legt bij apps op het beginscherm een waas over de bovenrand. Daarom: statusbalkstijl `default` en een dekkende rand (`#rand`, alleen met `html.app`). De iPad leest de statusbalkstijl alleen bij het toevoegen: na een wijziging het icoon verwijderen en opnieuw toevoegen.
+
 ## Uitleg in het spel
 - Nieuw spel: drie kaarten (`UITLEG` in spel.js). Later terug te vinden via "Hoe werkt het?" op de dagkaart en bij pauze.
 - Dagdoelen: `doelen()` in spel.js. Wijzigen de sterrenregels in `klaar()` (regels.js), pas dan ook die tekst aan.

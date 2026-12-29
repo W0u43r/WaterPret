@@ -87,7 +87,7 @@ button.pil{pointer-events:auto}
 #paneel button span{display:flex;gap:6px;align-items:center}#paneel .munt{width:16px;height:16px;border-width:2px}
 .niveau{color:#e8a916;letter-spacing:2px;font-size:17px}
 
-#scherm{position:fixed;inset:0;background:#0e2a4066;display:grid;place-items:center;padding:16px}
+#scherm{position:fixed;inset:0;background:#0e2a4066;display:grid;place-items:center;padding:calc(16px + var(--st)) 16px 16px}
 #kaart{background:#fff;border-radius:12px;padding:30px 34px;width:min(480px,100%);max-height:100%;overflow:auto;text-align:center;box-shadow:0 20px 60px #0e2a4055;animation:op .3s ease-out}
 @keyframes op{from{transform:translateY(22px) scale(.97);opacity:0}}
 #kaart .klein{color:var(--blauw);font-weight:700;font-size:16px}
@@ -135,3 +135,6 @@ button.pil{pointer-events:auto}
 .peil.laag{color:var(--rood)}.peil.laag i{background:var(--rood)}
 #hemel::before{content:"";position:absolute;inset:0 0 62%;background:radial-gradient(1.5px 1.5px at 12% 30%,#fff,#fff0),radial-gradient(1.5px 1.5px at 27% 62%,#fff,#fff0),radial-gradient(2px 2px at 41% 22%,#fff,#fff0),radial-gradient(1.5px 1.5px at 58% 48%,#fff,#fff0),radial-gradient(2px 2px at 71% 26%,#fff,#fff0),radial-gradient(1.5px 1.5px at 86% 55%,#fff,#fff0),radial-gradient(1.5px 1.5px at 94% 18%,#fff,#fff0)}
 @media (max-height:800px){#kaart .plaatjes{padding-top:6px;padding-bottom:6px;margin-bottom:12px}#kaart .plaatjes svg{height:46px}#kaart p{font-size:16px;line-height:1.35;margin-bottom:12px}#kaart .doelen{padding:9px 14px;margin-bottom:12px}#kaart .doelen ul{font-size:15.5px;gap:3px}#kaart .doelen p{font-size:14px;margin:5px 0 0}}
+/* Op het beginscherm legt iPadOS 26 een waas over de bovenrand. Een dekkende, vaste rand voorkomt dat; --st schuift de rest eronder. */
+html.app{--st:max(env(safe-area-inset-top,0px),14px)}
+#rand{display:none}html.app #rand{display:block;position:fixed;top:0;left:0;right:0;height:var(--st);background:#bfe3f7;z-index:99;pointer-events:none}
