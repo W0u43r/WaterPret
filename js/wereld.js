@@ -370,9 +370,11 @@
       ring(0.1, 0.55, 0.1, '#b9b2a2', 0); ring(-0.02, 0.28, 0.34, '#83b84c', 0.06);
       for (let i = 0; i < 46; i++) b.bij(knoest(0.13 + rnd() * 0.08, 0), i % 2 ? '#9d978a' : '#c4bdad', -13.5 + (i % 23) * 0.2, -0.32 + rnd() * 0.12, -1.22 + rnd() * 0.12);
       for (let i = 0; i < 4; i++) b.bij(blok(0.09, 0.13, 0.05, 0.01), i % 2 ? '#dc2f2f' : '#ffffff', -13.1, -0.1 + i * 0.13, -4.3);
-      b.bij(blok(0.12, 1, 0.3, 0.03), '#f4f1ea', -11.85, 0.35, -1.55).bij(blok(0.12, 1, 0.3, 0.03), '#f4f1ea', -10.95, 0.35, -1.55).bij(blok(1.15, 0.12, 0.36, 0.03), '#f4f1ea', -11.4, 0.86, -1.55); bekken.add(b.mesh()); }
+      // inlaat op waterhoogte: betonnen bak in de dijk met een donkere opening, de schuif zakt ervoor
+      b.bij(blok(1.3, 1.1, 0.5, 0.03), '#d8d2c4', -11.4, -0.1, -1.38).bij(blok(0.84, 0.6, 0.04, 0.01), '#12283a', -11.4, -0.34, -1.11);
+      for (const x of [-11.93, -10.87]) b.bij(blok(0.2, 1.2, 0.34, 0.03), '#f4f1ea', x, -0.05, -1.05); b.bij(blok(1.3, 0.12, 0.4, 0.03), '#f4f1ea', -11.4, 0.58, -1.05).bij(cil(0.025, 0.025, 0.3, 8), '#8d9aa6', -11.4, 0.76, -1.03).bij(new T.TorusGeometry(0.13, 0.025, 8, 20), '#f0a22e', -11.4, 0.9, -1.03, { r: [PI / 2, 0, 0] }); bekken.add(b.mesh()); }
     const kg = new T.PlaneGeometry(4.1, 5.2, 1, 1); kg.rotateX(-PI / 2); kg.translate(-11.35, 0, -4.3); const kom = new T.Mesh(kg, new T.ShaderMaterial(KOM)); bekken.add(kom);
-    const sluis = new Bak().bij(blok(0.8, 0.7, 0.09, 0.02), '#dc2f2f').bij(blok(0.8, 0.16, 0.1, 0.02), '#ffffff', 0, 0.05, 0).mesh(GLANS); sluis.position.set(-11.4, 0.2, -1.4); bekken.add(sluis); let bekkenPeil = 0.7, bekkenPop = 0; const komKleur = new T.Color().copy(SCHOON);
+    const sluis = new Bak().bij(blok(0.84, 0.58, 0.09, 0.02), '#dc2f2f').bij(blok(0.84, 0.13, 0.1, 0.02), '#ffffff', 0, 0.08, 0).mesh(GLANS); sluis.position.set(-11.4, -0.26, -1.01); bekken.add(sluis); let bekkenPeil = 0.7, bekkenPop = 0; const komKleur = new T.Color().copy(SCHOON);
 
     /* wolken */
     for (let i = 0; i < 3; i++) { const w = new Bak(); [[0, 0, 0.6], [0.65, -0.1, 0.42], [-0.65, -0.08, 0.45], [0.2, 0.25, 0.42]].forEach(([x, y, r]) => w.bij(bol(r, 16), '#ffffff', x, y, 0));
@@ -581,7 +583,7 @@
       // bekken
       const hb = spel.heeftBekken; bekkenPop += ((hb ? 1 : 0) - bekkenPop) * Math.min(1, dt * 3); bekken.visible = bekkenPop > 0.02; bekken.scale.y = Math.max(0.02, bekkenPop);
       if (hb) { const k = spel.bekken; bekkenPeil += (k.n / BEKKEN - bekkenPeil) * Math.min(1, dt * 3); kom.position.y = -0.2 + 0.46 * bekkenPeil; waterKleur({ f: k.f * 0.55, g: k.g * 0.6, o: 0 }, c1); komKleur.lerp(c1, Math.min(1, dt * 2)); kom.material.uniforms.tint.value.copy(komKleur).multiplyScalar(0.62); kom.material.uniforms.olie.value = klem(k.o / 1.6, 0, 1);
-        const in_ = spel.meer === 'open'; sluis.position.y += ((in_ ? 0.78 : 0.2) - sluis.position.y) * Math.min(1, dt * 5); if (in_ && bezig && k.n < BEKKEN - 0.1 && Math.random() < dt * 22) deeltje(-11.4 + (Math.random() - 0.5) * 0.7, 0.05, -1.7, '#d8f1ff', (Math.random() - 0.5) * 0.5, 0.9, -1.2 - Math.random(), 0.06, 0.6); }
+        const in_ = spel.meer === 'open'; sluis.position.y += ((in_ ? 0.42 : -0.26) - sluis.position.y) * Math.min(1, dt * 5); if (in_ && bezig && k.n < BEKKEN - 0.1 && Math.random() < dt * 22) { const x = -11.4 + (Math.random() - 0.5) * 0.6; deeltje(x, 0.05, -1.95, '#d8f1ff', (Math.random() - 0.5) * 0.5, 0.9, -1.2 - Math.random(), 0.06, 0.6); deeltje(x, -0.36, -0.55, '#d8f1ff', 0, 0.9, -1.5, 0.045, 0.34); } }
       // pompen, leidingen en kraan
       const uitn = d.druk ? spel.pompen : 1, dr = d.druk ? spel.druk : 1, lekt = spel.lek >= 0; pompen.forEach((p, i) => { const aan = i < uitn && !(spel.defect && i === uitn - 1); p.v += ((aan ? 1 : 0) - p.v) * Math.min(1, dt * 3); p.f.rotation.z -= dt * p.v * 16; p.g.position.y = 0.14 + Math.sin(t * 50 + i) * 0.008 * p.v; p.lm.emissive.set(aan ? 0x16c05a : 0x000000); p.lm.color.set(aan ? 0x35e07c : spel.defect && i === uitn - 1 ? 0xff4030 : 0x6b7683); });
       stroom += dt * (0.5 + 1.1 * (d.druk ? spel.verbruik / d.vraag || 0.6 : 0.8));
